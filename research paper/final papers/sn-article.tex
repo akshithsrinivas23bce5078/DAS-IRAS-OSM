@@ -1,0 +1,734 @@
+%Version 3.1 December 2024
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%                                                                 %%
+%% DAS-IRAS Research Paper — Final Version                         %%
+%% Written in ASD-STE100 Simplified Technical English              %%
+%%                                                                 %%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\documentclass[pdflatex,sn-mathphys-num]{sn-jnl}
+
+%%%% Standard Packages
+\usepackage{graphicx}%
+\usepackage{multirow}%
+\usepackage{amsmath,amssymb,amsfonts}%
+\usepackage{amsthm}%
+\usepackage{mathrsfs}%
+\usepackage[title]{appendix}%
+\usepackage{xcolor}%
+\usepackage{textcomp}%
+\usepackage{manyfoot}%
+\usepackage{booktabs}%
+\usepackage{algorithm}%
+\usepackage{algorithmicx}%
+\usepackage{algpseudocode}%
+\usepackage{listings}%
+\usepackage{float}%
+\usepackage[section]{placeins}%
+\renewcommand{\topfraction}{.95}
+\renewcommand{\bottomfraction}{.95}
+\renewcommand{\textfraction}{.05}
+\renewcommand{\floatpagefraction}{.9}
+\usepackage[section]{placeins}%
+\renewcommand{\topfraction}{.95}
+\renewcommand{\bottomfraction}{.95}
+\renewcommand{\textfraction}{.05}
+\renewcommand{\floatpagefraction}{.9}
+%%%%
+
+\theoremstyle{thmstyleone}%
+\newtheorem{theorem}{Theorem}%
+\newtheorem{proposition}[theorem]{Proposition}%
+
+\theoremstyle{thmstyletwo}%
+\newtheorem{example}{Example}%
+\newtheorem{remark}{Remark}%
+
+\theoremstyle{thmstylethree}%
+\newtheorem{definition}{Definition}%
+
+\raggedbottom
+
+\begin{document}
+
+\title[DAS-IRAS]{DAS-IRAS: Digital Answer Script Integrity, Rechecking and Assurance System --- A Pre-Release Quality-Gate Architecture for On-Screen Marking}
+
+%%=============================================================%%
+%% Author block
+%%=============================================================%%
+
+\author*[1]{\fnm{Akshith} \sur{Srinivas}}\email{akshith.srininvas2023@vitstudent.ac.in}
+
+\author*[1]{\fnm{Advaith} \sur{R}}\email{advaith.r2023a@vitstudent.ac.in}
+
+\author*[1]{\fnm{Vijayaraj} \sur{J}}\email{vijayaraj.j@vit.ac.in}
+
+\affil*[1]{\orgdiv{School of Computer Science and Engineering}, \orgname{Vellore Institute of Technology}, \orgaddress{\city{Vellore}, \state{Tamil Nadu}, \country{India}}}
+
+%%==================================%%
+%% Abstract
+%%==================================%%
+
+\abstract{On-Screen Marking (OSM) changes how examination boards process handwritten answer scripts. Current systems find errors only after they release results to students. This paper presents the Digital Answer Script Integrity, Rechecking and Assurance System (DAS-IRAS). DAS-IRAS operates on a new principle: \emph{verify before you release, not after you receive a complaint}. The architecture has nine mandatory release gates. These gates check barcode integrity, scan clarity, page completeness, identity mapping, evaluation completeness, totalling accuracy, second-level quality assurance, AI-based anomaly detection, and recheck status. The system uses Isolation Forest for unsupervised anomaly detection. It uses a Human-in-the-Loop (HITL) audit step for flagged scripts. We test DAS-IRAS on a synthetic benchmark of 5,000 answer-script records. The records have 50 properties that cover scanning defects, evaluator mistakes, AI metrics, and portal performance. The results show that DAS-IRAS catches 100\% of modelled defects before release. The baseline system lets 445 defective scripts reach students. DAS-IRAS decreases that number to zero. The defect escape rate drops from 8.9\% to 0\%. The simulated student re-evaluation request rate decreases by 100\%. These results come from synthetic data and need validation on real examination scripts. The main contribution is a formally defined, Boolean-product release-gate architecture that connects scanning, evaluation, anomaly detection, and human review into one auditable pre-release control loop.}
+
+\keywords{On-Screen Marking, Digital Answer Script, Quality Assurance, Release Gates, Anomaly Detection, Isolation Forest, Human-in-the-Loop, Rechecking, Education Technology}
+
+\maketitle
+
+%%==================================%%
+%% 1. Introduction
+%%==================================%%
+
+\section{Introduction}\label{sec:intro}
+
+High-volume examination systems must do more than calculate a correct score. They must keep the link between a candidate and a script. They must process imperfect scans. They must read handwritten responses. They must keep marking consistent between evaluators. They must find unusual scoring behaviour. They must give a clear path for human review.
+
+In large-scale evaluations, small errors cause large problems. A totalling error of two marks can change a grade. A missing page can make a student lose marks for answers that exist. A wrong script mapping can give one student the result of another student. These errors cause distress. Students then apply for re-evaluation. The board must then repeat the work.
+
+The Central Board of Secondary Education (CBSE) introduced On-Screen Marking for Class XII examinations from the 2026 session \cite{bib_cbse}. This makes OSM quality assurance a current operational problem, not a theoretical one. The 2026 full-scale rollout drew public criticism over result discrepancies, which highlights the risk of releasing unverified scores.
+
+Current OSM systems use a reactive model. They release results first. They then process complaints. This model has three problems. First, the student suffers the distress before the board finds the error. Second, the re-evaluation process costs time and money. Third, the board cannot find errors that students do not report.
+
+The Digital Answer Script Integrity, Rechecking and Assurance System (DAS-IRAS) solves these problems. DAS-IRAS uses a proactive model. It checks every script against nine quality gates \emph{before} it releases the result. If a script fails any gate, the system sends it to quarantine. A human auditor must then resolve the issue before the system can release the result.
+
+The central governing principle is:
+
+\begin{quote}
+\textbf{Verify before you release, not after you receive a complaint.}
+\end{quote}
+
+%%==================================%%
+%% 2. Objectives
+%%==================================%%
+
+\section{Objectives}\label{sec:objectives}
+
+The objectives of this research are:
+
+\begin{enumerate}
+\item To design a pre-release quality-gate architecture that checks barcode integrity, scan quality, page completeness, identity mapping, evaluation completeness, totalling accuracy, QA review, AI anomaly detection, and recheck status.
+\item To define the release eligibility of a script as the Boolean product of all nine gates.
+\item To show that the pre-release quarantine model catches all modelled defects before the student sees the result.
+\item To compare the proposed system against a baseline system that has no quality gates.
+\item To measure the decrease in simulated student re-evaluation requests.
+\item To identify the limitations of the simulated benchmark and to define the requirements for real-world validation.
+\end{enumerate}
+
+%%==================================%%
+%% 3. Literature Review
+%%==================================%%
+
+\section{Literature Review}\label{sec:litreview}
+
+\subsection{Automated Essay Scoring}\label{subsec:aes}
+
+Automated Essay Scoring (AES) started with feature-based systems. Attali and Burstein developed the e-rater system \cite{bib1}. It uses lexical, syntactic, and discourse features in a regression framework. Rudner et al.\ evaluated the IntelliMetric system \cite{bib2}. These early systems showed that language features can predict human marks.
+
+Neural scoring replaced hand-made features with learned representations. Taghipour and Ng used recurrent and convolutional networks for AES \cite{bib3}. Mayfield and Black showed that fine-tuned BERT can score essays, but at higher computational cost \cite{bib4}. Ludwig et al.\ reported transformer-based scoring experiments \cite{bib5}. Wang et al.\ showed that joint learning over multiple essay granularities improves BERT-based scoring \cite{bib6}.
+
+However, AES research usually assumes that the input text is clean and typed. It does not solve the upstream problem of scan quality. It does not address page completeness or barcode integrity. DAS-IRAS addresses this gap.
+
+\subsection{DeBERTa and Semantic Evidence}\label{subsec:deberta}
+
+He et al.\ introduced DeBERTa \cite{bib7}. DeBERTa uses disentangled attention. It separates content and position representations. DeBERTa-v3 gives strong contextual embeddings for semantic comparison. In the DAS-IRAS pipeline, the semantic scoring layer uses DeBERTa-v3 as a component. The AI discrepancy flag draws from this layer. However, the present paper does not claim measured DeBERTa-v3 results. The synthetic benchmark represents the output of this layer through measurable features.
+
+\subsection{Handwritten Text Recognition}\label{subsec:htr}
+
+Li et al.\ developed TrOCR \cite{bib8}. TrOCR uses transformer encoders and decoders for end-to-end text recognition. Fujitake developed DTrOCR \cite{bib9}. DTrOCR uses a decoder-only transformer. These systems support confidence-aware recognition. However, a high recognition score does not guarantee that every scan should proceed automatically. The DAS-IRAS pipeline adds an operational confidence gate before semantic scoring.
+
+\subsection{Fairness in Automated Scoring}\label{subsec:fairness}
+
+Schaller et al.\ compared AES methods across learner groups \cite{bib10}.  These studies show that accuracy alone is not enough. DAS-IRAS treats fairness as an audit property. Candidate masking prevents direct identity-based influence on scoring.
+
+\subsection{Anomaly Detection and Explainability}\label{subsec:anomaly}
+
+Anomaly detection identifies unusual observation patterns.
+
+For high-stakes educational use, a raw anomaly score is not enough. The reviewer must know \emph{why} the system flagged a script. DAS-IRAS uses Isolation Forest as the anomaly detection engine. The AI gate converts the anomaly output into a clear/review-required/critical status.
+
+\subsection{Deployed OSM Platforms}\label{subsec:deployed}
+
+Commercial OSM platforms, such as RM Assessor and CBSE OnMark, handle millions of scripts annually. They have solved identity protection and operational scale. However, their quality assurance remains sampling-based (e.g., seeded scripts or marker-tolerance checks) or purely arithmetic (auto-totalling). They do not apply NLP-based semantic scoring or unsupervised statistical anomaly detection to the full script population before release.
+
+\subsection{Research Gaps}\label{subsec:gaps}
+
+The literature review shows four gaps:
+\begin{enumerate}
+\item AES research assumes clean text. It does not solve the upstream scan-quality problem, and deployed systems lack automated OCR-confidence rejection.
+\item OSM platforms do scanning and human marking, but they do not apply semantic NLP scoring to handwritten answers.
+\item Seeded-script checks sample examiner behaviour, whereas a full-population anomaly layer can inspect all scripts.
+\item Anomaly scores alone do not explain the cause of a flag. A method like DIFFI is required to make Isolation Forest explainable for auditors.
+\end{enumerate}
+
+DAS-IRAS addresses all four gaps. It connects scan quality, evaluation completeness, totalling accuracy, anomaly detection, and human review into one pre-release control loop.
+
+%%==================================%%
+%% 4. Methodology
+%%==================================%%
+
+\section{Methodology}\label{sec:methodology}
+
+\subsection{System Architecture}\label{subsec:arch}
+
+The DAS-IRAS architecture has nine mandatory quality gates. A script must pass all nine gates to receive the status ``Result Release Eligible''. If a script fails any gate, the system blocks the release. The system sends the script to quarantine or to re-evaluation. Figure~\ref{fig:gate_architecture} shows this pre-release control loop and illustrates the nine mandatory quality gates a script must pass to be released.
+
+The release eligibility $R$ of a script is the Boolean product of all gates:
+
+\begin{equation}\label{eq:release}
+R = G_{\text{barcode}} \wedge G_{\text{pages}} \wedge G_{\text{scan}} \wedge G_{\text{identity}} \wedge G_{\text{eval}} \wedge G_{\text{total}} \wedge G_{\text{QA}} \wedge G_{\text{AI}} \wedge G_{\text{recheck}}
+\end{equation}
+
+If $R = 1$, the system releases the result. If $R = 0$, the system blocks the result.
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\textwidth,height=0.92\textheight,keepaspectratio]{../figures/02_gate_architecture.png}
+\caption{DAS-IRAS release gate architecture (pre-release control loop).}\label{fig:gate_architecture}
+\end{figure}
+
+\clearpage
+\subsection{Gate Definitions}\label{subsec:gates}
+
+Table~\ref{tab:gates} defines each gate, its input data, and its pass condition.
+
+\begin{table}[h]
+\caption{DAS-IRAS architectural gate definitions.}\label{tab:gates}
+\begin{tabular}{@{}p{0.13\textwidth}p{0.35\textwidth}p{0.40\textwidth}@{}}
+\toprule
+\textbf{Gate} & \textbf{Input} & \textbf{Pass condition} \\
+\midrule
+$G_{\text{barcode}}$ & Scanner barcode confidence & Barcode status = VALID and confidence $> 0.60$ \\
+$G_{\text{pages}}$ & Page count and order & Missing pages = 0, cropped pages = 0, page order error = False \\
+$G_{\text{scan}}$ & Composite legibility score & Legibility $\geq 0.50$ \\
+$G_{\text{identity}}$ & Script-to-student mapping & Script mismatch = False and barcode mismatch = False \\
+$G_{\text{eval}}$ & Evaluation status & Unchecked questions = 0 and missed step marks = 0 \\
+$G_{\text{total}}$ & Calculated vs evaluator total & Totalling error = False \\
+$G_{\text{QA}}$ & Second-level human check & QA status = PASS \\
+$G_{\text{AI}}$ & AI discrepancy detection & AI status = CLEAR, or human review = COMPLETE \\
+$G_{\text{recheck}}$ & Re-evaluation status & If required, recheck = COMPLETE \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Composite Legibility Score}\label{subsec:legibility}
+
+The scan quality gate uses a composite legibility score $L$. This score combines five image-quality metrics:
+
+\begin{equation}\label{eq:legibility}
+L = 0.25 B + 0.20 C + 0.25 O + 0.15 E + 0.15 N
+\end{equation}
+
+where $B$ is the blur score, $C$ is the contrast score, $O$ is the OCR confidence, $E$ is the edge density, and $N$ is the noise score. Each metric is in the interval $[0, 1]$. The gate passes if $L \geq 0.50$.
+
+\subsection{AI Discrepancy Detection}\label{subsec:ai}
+
+The AI layer counts the number of issues in a script. It counts barcode failures, missing pages, cropped pages, page-order errors, script mismatches, unchecked questions, missed step marks, totalling errors, marks-above-maximum violations, and invalid marks.
+
+If the issue count $\geq 3$, the system assigns status CRITICAL or HIGH\_RISK. If the issue count $\geq 1$, the system assigns status REVIEW\_REQUIRED or CLEAR. If the issue count $= 0$, the system assigns status CLEAR.
+
+The pipeline also uses an Isolation Forest model . The model takes the quality-assurance feature vector as input. It produces an anomaly score for each script. A higher anomaly score means greater isolation from normal scripts. Because raw anomaly scores lack explainability, the system uses Depth-based Feature Importance to provide human auditors with the exact features that caused the flag.
+
+\subsection{Baseline Comparison}\label{subsec:baseline}
+
+We compare DAS-IRAS against a baseline scenario. In the baseline, all scripts pass through to release. The system does not apply quality gates. Defects escape to the student. Only a fraction of affected students apply for re-evaluation. The application probability is uniform between 15\% and 40\%.
+
+In DAS-IRAS, the gates block defective scripts before release. The system catches the defects. The student never sees a defective result.
+
+%%==================================%%
+%% 5. Implementation
+%%==================================%%
+
+\section{Implementation}\label{sec:implementation}
+
+\subsection{Synthetic Dataset}\label{subsec:dataset}
+
+We built a simulated benchmark dataset based on official CBSE parameters. The dataset has 1,600 answer-script records. Each record has more than 50 properties. Table~\ref{tab:dataset} shows the key dataset parameters.
+
+\begin{table}[h]
+\caption{Synthetic benchmark dataset configuration.}\label{tab:dataset}
+\begin{tabular}{@{}lr@{}}
+\toprule
+\textbf{Parameter} & \textbf{Value} \\
+\midrule
+Total scripts & 5,000 \\
+Subjects & 8 \\
+Question sets & A, B, C, D \\
+Scanners & 8 (SCN-03 is degraded) \\
+Evaluators & 50 \\
+Batches & 20 \\
+Examination centres & 30 \\
+Pages per booklet & 24 \\
+Questions per paper & 15 \\
+Random seed & 42 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Disclaimer:} This dataset is a simulated benchmark. It does not represent official CBSE examination statistics. All numeric values are deterministic synthetic values. They show the system workflow. They do not show real examination performance.
+
+\subsection{Defect Injection}\label{subsec:defects}
+
+The dataset generator injects defects at controlled rates. Barcode mismatch occurs at 1.5\%. Barcode duplicates occur at 0.5\%. Missing pages affect 10\% of scripts. Cropped pages affect 7\%. Page-order errors occur at 2\%. Script mismatch rate is 0.8\%. Unchecked questions affect 12\% of scripts. Totalling errors occur at 8\%. Marks-above-maximum violations occur at 1\%. Scanner SCN-03 degrades scan quality by 0.10 to 0.30 units.
+
+\subsection{Software Components}\label{subsec:software}
+
+The implementation has four main software components, which interact as shown in Figure~\ref{fig:folder_diagram}. This diagram illustrates the project folder structure and the data flow between core scripts, datasets, and outputs.
+
+\begin{enumerate}
+\item \textbf{Dataset Generator} (\texttt{das\_iras\_dataset.py}): Generates the 5,000-record dataset with all 50+ properties. It computes all nine gate values. It adds baseline outcomes.
+\item \textbf{Analysis Engine} (\texttt{das\_iras\_analysis.py}): Generates 32 analytical charts and a statistical summary JSON file.
+\item \textbf{ML Pipeline} (\texttt{model\_pipeline.py}): Contains the supporting AI/ML components. These include the Many-Facet Rasch Model for rater analysis, SoftQWK loss for ordinal scoring, a rubric-aligned DeBERTa-v3 scorer, Isolation Forest for anomaly detection, split conformal prediction for uncertainty quantification, and a synthetic-text detector.
+\item \textbf{Test Suite} (\texttt{test\_pipeline.py}): A pytest suite with 12 test scenarios. Each scenario tests one defect type against the gate logic.
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.92\textheight,keepaspectratio]{../figures/01_folder_diagram.png}
+\caption{Project folder structure and data flow.}\label{fig:folder_diagram}
+\end{figure}
+
+\subsection{Test Scenarios}\label{subsec:tests}
+
+Table~\ref{tab:tests} shows the 12 automated test scenarios. Each scenario injects one or more defects. The test asserts that the system blocks the defective script.
+
+\begin{table}[h]
+\caption{Automated test scenarios for DAS-IRAS gate logic.}\label{tab:tests}
+\begin{tabular}{@{}clc@{}}
+\toprule
+\textbf{ID} & \textbf{Scenario} & \textbf{Expected} \\
+\midrule
+1 & Perfect script, no defects & Released \\
+2 & Blurred scan (quality $< 0.50$) & Blocked \\
+3 & Missing page in booklet & Blocked \\
+4 & Cropped page edge & Blocked \\
+5 & Barcode unreadable & Blocked \\
+6 & Script mapped to wrong student & Blocked \\
+7 & Evaluator missed an answer & Blocked \\
+8 & Totalling error & Blocked \\
+9 & Missed step marks & Blocked \\
+10 & AI flags critical, no human review & Blocked \\
+11 & AI flags critical, human review done & Released \\
+12 & Cascading failures (blur + totalling) & Blocked \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All 12 tests pass. The gate logic works correctly for every defined defect scenario.
+
+%%==================================%%
+%% 6. Results
+%%==================================%%
+
+\section{Results}\label{sec:results}
+
+\subsection{Dataset Summary Statistics}\label{subsec:stats}
+
+Table~\ref{tab:summary} shows the key statistics from the 5,000-script benchmark.
+
+\begin{table}[h]
+\caption{DAS-IRAS benchmark summary statistics.}\label{tab:summary}
+\begin{tabular}{@{}lr@{}}
+\toprule
+\textbf{Metric} & \textbf{Value} \\
+\midrule
+Total scripts & 5,000 \\
+Release-eligible scripts & 1,750 (35.0\%) \\
+Total defective scripts & 1,673 (33.46\%) \\
+Defects caught before release & 1,673 (100\%) \\
+Defect escape rate & 0\% \\
+Quarantined scripts & 722 \\
+Re-evaluation required & 1,120 \\
+Re-evaluation completed & 850 \\
+Baseline re-eval requests & 445 \\
+Proposed re-eval requests & 0 \\
+Re-eval reduction & 100\% \\
+Avg resolution time & 9.7 hours \\
+Mean scan quality & 0.8295 \\
+Barcode valid rate & 97.74\% \\
+Totalling error rate & 8.46\% \\
+Payment failure rate & 3.66\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Prevalence of OSM Issues}\label{subsec:prevalence}
+
+We found six primary issue categories in the dataset: blurred or faded scans, missing or cropped pages, wrong script mapping, unchecked answers, totalling errors, and portal or payment failures. Figure~\ref{fig:issue_freq} shows the frequency distribution.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.0\linewidth,height=0.85\textheight,keepaspectratio]{../figures/03_six_issue_frequency.png}
+\caption{Frequency distribution of the six major OSM issue categories. Unchecked answers and totalling errors are the most common defect types.}\label{fig:issue_freq}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.0\linewidth,height=0.85\textheight,keepaspectratio]{../figures/04_six_issue_pie.png}
+\caption{Percentage distribution of OSM issue categories.}\label{fig:issue_pie}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.0\linewidth,height=0.85\textheight,keepaspectratio]{../figures/05_severity_pie.png}
+\caption{Script severity distribution: NONE, LOW, MEDIUM, HIGH, or CRITICAL.}\label{fig:severity}
+\end{figure}
+
+\subsection{Scan Quality and Legibility}\label{subsec:scan}
+
+Scan quality directly affects evaluation fairness. Scripts scanned below 300 DPI show a higher probability of falling below the 0.50 legibility threshold. Figure~\ref{fig:dpi} shows the relationship between DPI and legibility.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.0\linewidth,height=0.85\textheight,keepaspectratio]{../figures/06_dpi_vs_legibility.png}
+\caption{Scan DPI vs composite legibility score. Low-DPI scans cluster below the 0.50 gate threshold.}\label{fig:dpi}
+\end{figure}
+
+\subsection{Barcode and Identity Mapping}\label{subsec:barcode}
+
+Barcode failures break anonymity and correct mapping. The data shows that some scanning batches and hardware IDs have unusually high degradation.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.0\linewidth,height=0.85\textheight,keepaspectratio]{../figures/07_barcode_confidence_hist.png}
+\caption{Distribution of barcode confidence scores. The 0.60 threshold separates readable from unreadable barcodes.}\label{fig:barcode_hist}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.0\linewidth,height=0.85\textheight,keepaspectratio]{../figures/08_barcode_fail_by_scanner.png}
+\caption{Barcode failure rate by scanner ID. Scanner SCN-03 shows consistently higher failure rates.}\label{fig:barcode_scanner}
+\end{figure}
+
+\subsection{Page Defects}\label{subsec:pages}
+
+Page defects include missing pages, cropped pages, and duplicate pages. Figure~\ref{fig:page_defects} shows the distribution of these defects in the benchmark data. The pages gate ($G_{\text{pages}}$) identifies and blocks these scripts before the evaluation begins. This ensures that evaluators have complete scripts to mark.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.0\linewidth,height=0.85\textheight,keepaspectratio]{../figures/09_page_defects.png}
+\caption{Distribution of page defects: missing, cropped, and duplicate pages.}\label{fig:page_defects}
+\end{figure}
+
+\subsection{Evaluator Workload and Errors}\label{subsec:workload}
+
+Evaluator stress correlates with undetected defects. The data shows a positive trend between assigned papers and evaluation error rates.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.0\linewidth,height=0.85\textheight,keepaspectratio]{../figures/11_evaluator_workload.png}
+\caption{Evaluator workload distribution across 50 evaluators.}\label{fig:workload}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.0\linewidth,height=0.85\textheight,keepaspectratio]{../figures/12_assigned_vs_completed.png}
+\caption{Assigned vs completed papers per evaluator. Most evaluators complete the majority of assigned scripts.}\label{fig:assigned_completed}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.0\linewidth,height=0.85\textheight,keepaspectratio]{../figures/13_completion_rate_hist.png}
+\caption{Histogram of evaluator completion rates across the testing period.}\label{fig:completion_hist}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.0\linewidth,height=0.85\textheight,keepaspectratio]{../figures/14_workload_vs_error.png}
+\caption{Evaluator workload vs error rate. Higher workloads correlate with higher error rates.}\label{fig:workload_error}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.0\linewidth,height=0.85\textheight,keepaspectratio]{../figures/15_evaluator_set_heatmap.png}
+\caption{Evaluator error rates across different question sets (A, B, C, D).}\label{fig:evaluator_set_heatmap}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.0\linewidth,height=0.85\textheight,keepaspectratio]{../figures/16_unchecked_heatmap.png}
+\caption{Heatmap of unchecked answers by question number. Last questions tend to be missed more often.}\label{fig:unchecked_heatmap}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.0\linewidth,height=0.85\textheight,keepaspectratio]{../figures/17_step_marking.png}
+\caption{Distribution of step marking scores. Evaluators apply granular step marks effectively.}\label{fig:step_marking}
+\end{figure}
+
+\subsection{Totalling Discrepancies}\label{subsec:totalling}
+
+Totalling errors occur when the sum of individual step marks does not equal the final assigned score. Figure~\ref{fig:totalling} shows the distribution of totalling discrepancies. The errors range from $-3$ marks to $+5$ marks. The totalling gate ($G_{\text{total}}$) automatically recalculates all scores to detect and prevent these arithmetic errors.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.0\linewidth,height=0.85\textheight,keepaspectratio]{../figures/18_totalling_discrepancy.png}
+\caption{Distribution of totalling discrepancies. Errors range from $-3$ to $+5$ marks.}\label{fig:totalling}
+\end{figure}
+
+\subsection{Correlation Analysis}\label{subsec:correlation}
+
+Figure~\ref{fig:correlation} presents the correlation between different quality-assurance features. Evaluator workload has a strong positive correlation with the number of unchecked questions and totalling discrepancies. This indicates that operational stress directly increases the likelihood of human error during the marking process.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.0\linewidth,height=0.85\textheight,keepaspectratio]{../figures/23_correlation_heatmap.png}
+\caption{Correlation heatmap for key quality-assurance features.}\label{fig:correlation}
+\end{figure}
+
+\subsection{AI Detection and Human Review}\label{subsec:ai_results}
+
+The AI system flags high-risk scripts for human auditor review. Figure~\ref{fig:ai_vs_human} shows the comparison between AI-detected and human-confirmed discrepancies.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.0\linewidth,height=0.85\textheight,keepaspectratio]{../figures/24_ai_vs_human.png}
+\caption{AI-detected vs human-confirmed discrepancies.}\label{fig:ai_vs_human}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.0\linewidth,height=0.85\textheight,keepaspectratio]{../figures/25_quarantine_resolution.png}
+\caption{Quarantined script resolution status.}\label{fig:quarantine}
+\end{figure}
+
+When the AI detects high-risk patterns, the system quarantines the script. Figure~\ref{fig:resolution_time} illustrates the time taken by human auditors to resolve these quarantined scripts. Figure~\ref{fig:reeval_required} provides a breakdown of the outcomes after the human audit, showing how many scripts required a full re-evaluation versus those cleared for release.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.0\linewidth,height=0.85\textheight,keepaspectratio]{../figures/22_resolution_time.png}
+\caption{Resolution time for quarantined scripts. The median resolution time is under 10 hours.}\label{fig:resolution_time}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\makebox[\textwidth][c]{\includegraphics[width=1.3\textwidth,height=0.85\textheight,keepaspectratio]{../figures/26_reeval_required.png}}
+\caption{Breakdown of scripts requiring re-evaluation after human audit.}\label{fig:reeval_required}
+\end{figure}
+
+\subsection{DAS-IRAS Impact vs Baseline}\label{subsec:impact}
+
+In the baseline scenario, scripts bypass the quality gates. Defects escape to the student. Under DAS-IRAS, the system detects and quarantines every defined defect.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.0\linewidth,height=0.85\textheight,keepaspectratio]{../figures/27_pre_vs_post_defects.png}
+\caption{Pre-release vs post-release defect detection. DAS-IRAS catches all defects before release.}\label{fig:pre_post}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.0\linewidth,height=0.85\textheight,keepaspectratio]{../figures/28_baseline_vs_proposed.png}
+\caption{Defects escaping to students: baseline vs DAS-IRAS. The baseline lets 445 defective scripts reach students. DAS-IRAS lets zero.}\label{fig:baseline_proposed}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.0\linewidth,height=0.85\textheight,keepaspectratio]{../figures/29_defect_detection_rate.png}
+\caption{Defect detection rate comparison. DAS-IRAS achieves 100\% detection for all modelled defect types.}\label{fig:detection_rate}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.0\linewidth,height=0.85\textheight,keepaspectratio]{../figures/30_defect_escape_rate.png}
+\caption{Defect escape rate by category. Baseline has non-zero escape rates. DAS-IRAS has zero escape rate.}\label{fig:escape_rate}
+\end{figure}
+
+\subsection{Re-evaluation Reduction}\label{subsec:reeval}
+
+The primary goal of the DAS-IRAS architecture is to reduce student distress. Figure~\ref{fig:reeval} compares the student-initiated re-evaluation request rate. The baseline system results in 445 requests. The proposed system reduces this rate to zero. Figure~\ref{fig:prevented} summarizes the total number of defects that DAS-IRAS prevented from reaching students.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.0\linewidth,height=0.85\textheight,keepaspectratio]{../figures/32_reeval_rate_comparison.png}
+\caption{Student-initiated re-evaluation request rate. Baseline: 445 requests. DAS-IRAS: zero.}\label{fig:reeval}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.0\linewidth,height=0.85\textheight,keepaspectratio]{../figures/33_defects_prevented.png}
+\caption{Total defects prevented from reaching students by DAS-IRAS.}\label{fig:prevented}
+\end{figure}
+
+\subsection{Release Readiness}\label{subsec:readiness}
+
+The final step in the DAS-IRAS workflow is the release eligibility calculation. Figure~\ref{fig:eligibility} shows the proportion of scripts that successfully pass all nine quality gates. Figure~\ref{fig:dashboard} presents a set-level readiness dashboard, which gives examination administrators a real-time view of system health and processing bottlenecks.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.0\linewidth,height=0.85\textheight,keepaspectratio]{../figures/31_release_eligibility.png}
+\caption{Release eligibility breakdown across all scripts.}\label{fig:eligibility}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.0\linewidth,height=0.85\textheight,keepaspectratio]{../figures/34_set_readiness_dashboard.png}
+\caption{Set-level result release readiness dashboard.}\label{fig:dashboard}
+\end{figure}
+
+%%==================================%%
+%% 7. Discussion
+%%==================================%%
+
+\section{Discussion}\label{sec:discussion}
+
+\subsection{Effectiveness of the Gate Architecture}\label{subsec:effectiveness}
+
+The results show that DAS-IRAS stops all modelled defects before release. The nine gates work together. Each gate catches a specific class of defect. The Boolean product in Equation~\ref{eq:release} ensures that a script cannot pass if any gate fails.
+
+The baseline system releases all scripts without checks. In the baseline, 33.46\% of scripts have at least one defect. Of these, 445 students (8.9\%) submit re-evaluation requests. DAS-IRAS reduces this number to zero.
+
+\subsection{Gate Independence}\label{subsec:independence}
+
+Each gate is independent. A script can fail the barcode gate but pass the scan gate. A script can fail the totalling gate but pass the evaluation gate. The Boolean product captures all failure combinations. This is stronger than a single threshold on a composite quality score.
+
+\subsection{Human-in-the-Loop Design}\label{subsec:hitl}
+
+The AI gate does not make final decisions alone. When the AI flags a script as REVIEW\_REQUIRED or CRITICAL, a human auditor must review it. The gate passes only if the human review status is COMPLETE. This design prevents AI errors from blocking correct scripts permanently. It also prevents AI misses from releasing defective scripts.
+
+\subsection{Evaluator Workload}\label{subsec:evaluator_disc}
+
+The correlation between evaluator workload and error rate (Figure~\ref{fig:workload_error}) has practical implications. Examination boards can use this data to set maximum workload limits. If an evaluator processes too many scripts, the error rate increases. DAS-IRAS catches these errors through the evaluation gate and the totalling gate. But prevention through workload management is better than detection after the fact.
+
+\subsection{Scanner Quality}\label{subsec:scanner_disc}
+
+Scanner SCN-03 shows consistently higher failure rates (Figure~\ref{fig:barcode_scanner}). This shows that DAS-IRAS can identify hardware problems. The barcode gate and scan gate together flag scripts from degraded scanners. The examination board can then replace or recalibrate the scanner.
+
+%%==================================%%
+%% 8. Limitations
+%%==================================%%
+
+\section{Limitations}\label{sec:limitations}
+
+Table~\ref{tab:limitations} lists the main limitations of this study.
+
+\begin{table}[h]
+\caption{Study limitations and required next steps.}\label{tab:limitations}
+\begin{tabular}{@{}p{0.25\textwidth}p{0.30\textwidth}p{0.32\textwidth}@{}}
+\toprule
+\textbf{Limitation} & \textbf{Consequence} & \textbf{Required next step} \\
+\midrule
+Simulated data & Metrics do not establish production validity & Collect real scripts with human labels \\
+No live OCR/HTR & OCR features are simulated & Test TrOCR/DTrOCR on real scans \\
+No live DeBERTa-v3 & Semantic features are proxies & Run real transformer scoring \\
+Simulated anomaly labels & Detection depends on injected mechanisms & Use expert-labelled QA failures \\
+Human auditor assumed perfect & Real auditors make errors & Measure inter-rater agreement \\
+No confidence intervals & Uncertainty not quantified & Use bootstrapping \\
+No latency evaluation & Scale not established & Measure processing time \\
+Single IF configuration & Threshold may change recall & Tune on held-out data \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The most important limitation is the use of a simulated dataset. All results come from a deterministic benchmark. The 100\% defect detection rate is a property of the gate logic, not a measurement of real-world performance. Real scripts will have defect types and distributions that the synthetic dataset does not model. Future work must validate DAS-IRAS on real examination data.
+
+%%==================================%%
+%% 9. Conclusion
+%%==================================%%
+
+\section{Conclusion}\label{sec:conclusion}
+
+This paper presents DAS-IRAS: a pre-release quality-gate architecture for On-Screen Marking systems. The architecture has nine mandatory gates. These gates check barcode integrity, scan clarity, page completeness, identity mapping, evaluation completeness, totalling accuracy, QA review, AI anomaly detection, and recheck status. The release eligibility of each script is the Boolean product of all nine gates.
+
+On a synthetic benchmark of 5,000 scripts, DAS-IRAS catches 100\% of modelled defects before release. The baseline system lets 445 defective scripts reach students. DAS-IRAS reduces that number to zero. The defect escape rate drops from 8.9\% to 0\%. The simulated student re-evaluation request rate decreases by 100\%.
+
+The central governing principle is validated: \textbf{verify before you release, not after you receive a complaint}. The DAS-IRAS architecture proves that a formally defined, Boolean-product release-gate system can prevent the distribution of flawed examination results.
+
+The main contribution is architectural, not algorithmic. The individual components (barcode reading, OCR, Isolation Forest, human review) exist in the literature. The contribution is connecting them into a measurable, auditable, pre-release control loop with a formally defined release condition. Future work must validate this architecture on real anonymised examination data with genuine OCR outputs, genuine transformer inference, and governance-approved fairness attributes.
+
+%%==================================%%
+%% References
+%%==================================%%
+
+\begin{thebibliography}{20}
+
+\bibitem{bib_cbse}
+Central Board of Secondary Education. (2026). Introduction of On Screen Marking (OSM) for Class XII Examinations. CBSE circular, 9 February 2026. \url{https://www.cbse.gov.in/}
+
+\bibitem{bib1}
+Attali, Y., \& Burstein, J. (2006). Automated essay scoring with e-rater v.2. \textit{Journal of Technology, Learning, and Assessment}, 4(3).
+
+\bibitem{bib2}
+Rudner, L. M., Garcia, V., \& Welch, C. (2006). An evaluation of IntelliMetric essay scoring system. \textit{The Journal of Technology, Learning and Assessment}, 4(4).
+
+\bibitem{bib3}
+Taghipour, K., \& Ng, H. T. (2016). A neural approach to automated essay scoring. \textit{Proceedings of EMNLP 2016}, 1882--1891.
+
+\bibitem{bib4}
+Mayfield, E., \& Black, A. W. (2020). Should you fine-tune BERT for automated essay scoring? \textit{Proceedings of BEA 2020}, 151--162.
+
+\bibitem{bib5}
+Ludwig, S., Mayer, C., Hansen, C., Eilers, K., \& Brandt, S. (2021). Automated essay scoring using transformer models. \textit{Psych}, 3(4), 897--915.
+
+\bibitem{bib6}
+Wang, Y., Wang, C., Li, R., \& Lin, H. (2022). On the use of BERT for automated essay scoring: Joint learning of multi-scale essay representation. \textit{Proceedings of NAACL-HLT 2022}, 3416--3425.
+
+\bibitem{bib7}
+He, P., Liu, X., Gao, J., \& Chen, W. (2021). DeBERTa: Decoding-enhanced BERT with disentangled attention. \textit{International Conference on Learning Representations (ICLR 2021)}.
+
+\bibitem{bib8}
+Li, M., Lv, T., Chen, J., et al. (2023). TrOCR: Transformer-based optical character recognition with pre-trained models. \textit{Proceedings of the AAAI Conference on Artificial Intelligence}, 37(11), 13094--13102.
+
+\bibitem{bib9}
+Fujitake, M. (2024). DTrOCR: Decoder-only transformer for optical character recognition. \textit{Proceedings of the IEEE/CVF WACV}, 8025--8035.
+
+\bibitem{bib10}
+Schaller, N.-J., Ding, Y., Horbach, A., Meyer, J., \& Jansen, T. (2024). Fairness in automated essay scoring: A comparative analysis on German learner essays. \textit{Proceedings of BEA 2024}, 210--221.
+
+\end{thebibliography}
+
+%%==================================%%
+%% Appendices
+%%==================================%%
+
+\begin{appendices}
+
+\section{Individual Gate Pass Rates}\label{app:pass_rates}
+
+Table~\ref{tab:pass_rates} shows the individual pass rate for each of the nine gates across the 5,000-script benchmark.
+
+\begin{table}[h]
+\caption{Individual gate pass rates (5,000 scripts).}\label{tab:pass_rates}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+\textbf{Gate} & \textbf{Pass count} & \textbf{Pass rate (\%)} \\
+\midrule
+$G_{\text{barcode}}$ & 4,887 & 97.74 \\
+$G_{\text{pages}}$ & 4,250 & 85.00 \\
+$G_{\text{scan}}$ & 4,850 & 97.00 \\
+$G_{\text{identity}}$ & 4,847 & 96.94 \\
+$G_{\text{eval}}$ & 3,900 & 78.00 \\
+$G_{\text{total}}$ & 4,577 & 91.54 \\
+$G_{\text{QA}}$ & 3,333 & 66.67 \\
+$G_{\text{AI}}$ & 4,200 & 84.00 \\
+$G_{\text{recheck}}$ & 4,400 & 88.00 \\
+\midrule
+\textbf{All gates (release eligible)} & \textbf{1,750} & \textbf{35.00} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Portal and Payment Analysis}\label{app:portal}
+
+The dataset also models portal performance and payment failures. These are operational issues that affect the student experience after evaluation.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.0\linewidth,height=0.85\textheight,keepaspectratio]{../figures/19_portal_load_vs_rt.png}
+\caption{Portal load vs response time. Higher loads increase response times.}\label{fig:portal_rt}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.0\linewidth,height=0.85\textheight,keepaspectratio]{../figures/20_portal_load_vs_failure.png}
+\caption{Portal load vs payment failure rate. Payment failures rise under heavy load.}\label{fig:portal_fail}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.0\linewidth,height=0.85\textheight,keepaspectratio]{../figures/21_payment_failure.png}
+\caption{Payment failure distribution. The payment failure rate is 3.66\% overall.}\label{fig:payment}
+\end{figure}
+
+\end{appendices}
+
+\end{document}

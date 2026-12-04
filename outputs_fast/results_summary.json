@@ -1,0 +1,231 @@
+{
+  "config": {
+    "K": 6,
+    "seed": 42,
+    "proxy_strength": 0.7,
+    "alpha": 0.1,
+    "fast": true
+  },
+  "mfrm": {
+    "n_ratings": 3200,
+    "rater_severity_recovery_r": 0.9729857694391761,
+    "item_difficulty_recovery_r": 0.9417871616066708,
+    "flagged_rater_group_cells": [
+      "R03|Group B",
+      "R07|Group B"
+    ],
+    "simulated_biased_raters": {
+      "R03": 1.0,
+      "R07": 1.2
+    },
+    "estimated_bias_terms_lenience_logit": {
+      "R03|Group B": -0.7451412961464593,
+      "R07|Group B": -0.7475754715040291
+    },
+    "flagged_drift_cells": 0,
+    "theta_recovery_r_raw_mean": 0.8407721048192056,
+    "theta_recovery_r_fair_average": 0.8678627710572495,
+    "mean_label_bias_vs_latent_groupB_minus_A": {
+      "raw_mean": -0.0263913493975014,
+      "fair_average": 0.05692969256353759
+    }
+  },
+  "integrity": {
+    "backend": "ngram",
+    "target_fpr": 0.01,
+    "threshold": 0.7647207405541129,
+    "train_flagged_crossfit": 0,
+    "test_flag_rate_on_human_text": 0.0,
+    "test_flag_rate_by_group": {
+      "Group A": 0.0,
+      "Group B": 0.0
+    },
+    "note": "All dataset essays are treated as human-written; TPR on machine text is not estimable without labelled LLM essays (use fit_supervised)."
+  },
+  "ablation": {
+    "raw_labels_unaware(\u03bb=0)": {
+      "label_source": "raw_mean",
+      "adv_lambda": 0.0,
+      "dev_qwk_fair": 0.5786290322580645,
+      "dev_eod_mean": 0.10036997913611974,
+      "test_qwk_latent": 0.7388445851342302,
+      "test_qwk_fair": 0.6415053023430413,
+      "test_eod_mean": 0.2535260786236691,
+      "test_eod_max": 0.6666666666666666,
+      "test_max_abs_smd": 0.3094102138783283,
+      "test_smd_gap": 0.06798452609531802,
+      "test_wasserstein": 0.15072335478522533,
+      "test_mmd2": -0.003754269331935456,
+      "leakage_auc": 0.9967279309384572,
+      "degenerate": false,
+      "n_seeds": 1,
+      "pareto_optimal": false
+    },
+    "mfrm_labels_unaware(\u03bb=0)": {
+      "label_source": "fair_average",
+      "adv_lambda": 0.0,
+      "dev_qwk_fair": 0.6130653266331658,
+      "dev_eod_mean": 0.11681108529848026,
+      "test_qwk_latent": 0.7489306304630834,
+      "test_qwk_fair": 0.6614707851200153,
+      "test_eod_mean": 0.050024678063445044,
+      "test_eod_max": 0.09855072463768111,
+      "test_max_abs_smd": 0.26189324801739366,
+      "test_smd_gap": 0.005332429997541133,
+      "test_wasserstein": 0.11148458121074994,
+      "test_mmd2": -0.0054683759794058595,
+      "leakage_auc": 0.9837788916736285,
+      "degenerate": false,
+      "n_seeds": 1,
+      "pareto_optimal": true
+    },
+    "raw_labels_adversarial(\u03bb=1)": {
+      "label_source": "raw_mean",
+      "adv_lambda": 1.0,
+      "dev_qwk_fair": 0.605494966442953,
+      "dev_eod_mean": 0.1069325588694312,
+      "test_qwk_latent": 0.7490123169881477,
+      "test_qwk_fair": 0.645711559107718,
+      "test_eod_mean": 0.21459050439397725,
+      "test_eod_max": 0.6666666666666666,
+      "test_max_abs_smd": 0.2734837163295889,
+      "test_smd_gap": 0.05586580422709167,
+      "test_wasserstein": 0.18638967798210015,
+      "test_mmd2": 0.0010554544366028207,
+      "leakage_auc": 0.9459760512392091,
+      "degenerate": false,
+      "n_seeds": 1,
+      "pareto_optimal": false
+    },
+    "mfrm_labels_adversarial(\u03bb*=1)": {
+      "label_source": "fair_average",
+      "adv_lambda": 1.0,
+      "dev_qwk_fair": 0.6196677144140099,
+      "dev_eod_mean": 0.09640292203317415,
+      "test_qwk_latent": 0.7562432787668778,
+      "test_qwk_fair": 0.664804469273743,
+      "test_eod_mean": 0.18296118599995298,
+      "test_eod_max": 0.5,
+      "test_max_abs_smd": 0.24651089347354885,
+      "test_smd_gap": 0.04240101737135324,
+      "test_wasserstein": 0.13183936243802954,
+      "test_mmd2": -0.003123898046939688,
+      "leakage_auc": 0.8778195488721805,
+      "degenerate": false,
+      "n_seeds": 1,
+      "pareto_optimal": false
+    }
+  },
+  "operating_lambda": 1.0,
+  "bootstrap": {
+    "qwk_vs_latent": {
+      "qwk": 0.7562432787668778,
+      "ci_low": 0.7088433024431162,
+      "ci_high": 0.8015028350343086,
+      "n": 240
+    },
+    "qwk_vs_fair_average": {
+      "qwk": 0.664804469273743,
+      "ci_low": 0.6039695656102287,
+      "ci_high": 0.7223239589536319,
+      "n": 240
+    },
+    "qwk_vs_latent_by_group": {
+      "Group A": {
+        "qwk": 0.7259434894289666,
+        "ci_low": 0.6314961094857523,
+        "ci_high": 0.7977853336902943,
+        "n": 114
+      },
+      "Group B": {
+        "qwk": 0.7833869999454237,
+        "ci_low": 0.7205570960104372,
+        "ci_high": 0.8253992460296962,
+        "n": 126
+      }
+    },
+    "qwk_gap_vs_latent": {
+      "groups": [
+        "Group A",
+        "Group B"
+      ],
+      "gap": -0.05744351051645713,
+      "ci_low": -0.15687638252749583,
+      "ci_high": 0.03668283000110825
+    },
+    "n_boot": 500,
+    "baseline_raw_unaware_qwk_gap_vs_latent": {
+      "groups": [
+        "Group A",
+        "Group B"
+      ],
+      "gap": -0.06361688281866718,
+      "ci_low": -0.17525264861339268,
+      "ci_high": 0.04368153276705789
+    }
+  },
+  "conformal": {
+    "alpha": 0.1,
+    "target_coverage": 0.9,
+    "label": "fair_class (MFRM)",
+    "marginal": {
+      "qhat": 0.9354404211044312,
+      "group_qhat": {},
+      "n": 240,
+      "coverage": 0.9541666666666667,
+      "mean_set_size": 2.9583333333333335,
+      "automation_rate": 0.0,
+      "auto_release_error_rate": null,
+      "by_group": {
+        "Group A": {
+          "n": 114,
+          "coverage": 0.9385964912280702,
+          "mean_set_size": 2.912280701754386,
+          "automation_rate": 0.0,
+          "auto_release_error_rate": null
+        },
+        "Group B": {
+          "n": 126,
+          "coverage": 0.9682539682539683,
+          "mean_set_size": 3.0,
+          "automation_rate": 0.0,
+          "auto_release_error_rate": null
+        }
+      }
+    },
+    "mondrian_by_group": {
+      "qhat": 0.9354404211044312,
+      "group_qhat": {
+        "Group A": 0.9584641456604004,
+        "Group B": 0.927807092666626
+      },
+      "n": 240,
+      "coverage": 0.9333333333333333,
+      "mean_set_size": 2.925,
+      "automation_rate": 0.0,
+      "auto_release_error_rate": null,
+      "by_group": {
+        "Group A": {
+          "n": 114,
+          "coverage": 0.9385964912280702,
+          "mean_set_size": 2.982456140350877,
+          "automation_rate": 0.0,
+          "auto_release_error_rate": null
+        },
+        "Group B": {
+          "n": 126,
+          "coverage": 0.9285714285714286,
+          "mean_set_size": 2.873015873015873,
+          "automation_rate": 0.0,
+          "auto_release_error_rate": null
+        }
+      }
+    }
+  },
+  "trait_mixture_weights": {
+    "task_response": 0.2037999927997589,
+    "lexical_resource": 0.3650999963283539,
+    "coherence_cohesion": 0.4311000108718872
+  },
+  "runtime_seconds": 428.7
+}

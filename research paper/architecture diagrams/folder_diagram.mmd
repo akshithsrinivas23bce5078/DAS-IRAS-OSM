@@ -1,0 +1,43 @@
+%%{init: {'theme':'base','themeVariables':{'fontSize':'26px','fontFamily':'Arial','lineColor':'#333'},'flowchart':{'nodeSpacing':35,'rankSpacing':55,'padding':14}}}%%
+flowchart TB
+    subgraph DI[Data Input]
+        A[datasets/osm_synthetic_dataset.csv<br/>Seed Dataset]
+    end
+    subgraph CS[Core Scripts]
+        B[outputs_das_iras/scripts/das_iras_dataset.py<br/>Baseline Outcome Logic]
+        C[generate_cbse_dataset.py<br/>Main Generator]
+        M[model_pipeline.py<br/>ML / Anomaly Detection Pipeline]
+    end
+    subgraph PD[Processed Data]
+        D[datasets/cbse_2026_osm_dataset.csv<br/>Simulated 5000 Scripts]
+    end
+    subgraph AV[Analysis and Visualization]
+        E[outputs_das_iras/scripts/das_iras_analysis.py<br/>Analysis Engine]
+        F[research paper/figures/<br/>32 Visualizations]
+    end
+    subgraph TS[Testing]
+        T[test_pipeline.py<br/>Gate Logic Pytest Suite]
+    end
+    subgraph PB[Publication]
+        P[research paper/final papers/sn-article.tex<br/>Research Paper LaTeX]
+        PDF[DAS-IRAS Paper PDF]
+    end
+
+    A --> C
+    B -. imported by .-> C
+    C --> D
+    D --> E
+    D --> M
+    D --> T
+    E --> F
+    F --> P
+    P --> PDF
+
+    classDef script fill:#f8f0f3,stroke:#d6335a,stroke-width:3px
+    classDef data fill:#d9ecf6,stroke:#2e6f95,stroke-width:3px
+    classDef out fill:#dff0d8,stroke:#3c7a3c,stroke-width:3px
+    class B,C,M,E script
+    class A,D data
+    class F,PDF out
+    style T fill:#f3f0ec,stroke:#555,stroke-width:3px
+    style P fill:#fff6e5,stroke:#8a6d3b,stroke-width:3px

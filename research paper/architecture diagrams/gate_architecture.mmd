@@ -1,0 +1,28 @@
+%%{init: {'theme':'base','themeVariables':{'fontSize':'30px','fontFamily':'Arial','primaryColor':'#ffffff','primaryBorderColor':'#2b2d42','lineColor':'#2b2d42'},'flowchart':{'nodeSpacing':40,'rankSpacing':45,'padding':12}}}%%
+flowchart TB
+    S([Start: On-Screen Marking Script]) --> G1{1. Barcode Gate}
+    G1 -- Valid --> G2{2. Pages Gate}
+    G2 -- Complete --> G3{3. Scan Gate}
+    G3 -- Legible --> G4{4. Identity Gate}
+    G4 -- Matched --> G5{5. Eval Gate}
+    G5 -- Fully Marked --> G6{6. Totalling Gate}
+    G6 -- Accurate --> G7{7. QA Gate}
+    G7 -- Pass --> G8{8. AI Gate}
+    G8 -- Clear --> G9{9. Recheck Gate}
+    G9 -- Complete --> R([Result Release Eligible])
+
+    G1 -- Invalid --> Q[Quarantine / Human Review]
+    G2 -- Missing/Cropped --> Q
+    G3 -- Blurred --> Q
+    G4 -- Mismatch --> Q
+    G5 -- Unchecked/Missed --> Q
+    G6 -- Arithmetic Error --> Q
+    G7 -- Fail --> Q
+    G8 -- Anomaly/Critical --> Q
+    G9 -- Pending --> Q
+    Q --> H[Human Auditor / Re-evaluation]
+    H -- Resolved --> R
+
+    style R fill:#d8f0d2,stroke:#3c7a3c,stroke-width:3px
+    style Q fill:#f6dcdc,stroke:#c0392b,stroke-width:3px
+    style H fill:#fbeeee,stroke:#c0392b,stroke-width:3px

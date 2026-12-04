@@ -1,0 +1,492 @@
+Explainable Fairness-Aware Evaluation Pipeline
+1An Explainable Fairness-Aware Evaluation Pipeline:
+Integrating Hybrid OCR-NLP and Anomaly Detection for  
+Quality Assurance in On-Screen Marking
+Advaith R (23BCE1044)
+Akshith Srinivas (23BCE5078)
+Research Paper and Controlled Proof-of-Concept Evaluation
+September 2026
+Evaluation-status note: the numerical results in this paper come from a deterministic controlled  
+synthetic benchmark created to validate the pipeline logic, reporting workflow, anomaly-
+routing mechanism, and statistical evaluation. They are not measurements obtained from a live  
+examination board or real student scripts.
+Explainable Fairness-Aware Evaluation Pipeline
+2Abstract
+On-Screen Marking (OSM) changes the operational path by which handwritten examination responses are digitised,  
+distributed,  evaluated,  quality-checked,  and  released.  Although  automated  essay  scoring  and  handwritten  text  
+recognition have advanced substantially, these research streams usually focus on isolated components rather than  
+the full control loop required for high-stakes marking. This paper presents an explainable fairness-aware evaluation  
+pipeline that connects secure candidate mapping, handwriting digitisation, transformer-based semantic evaluation,  
+peer-consistency  analysis,  unsupervised  anomaly  detection,  and  a  Human-in-the-Loop  (HITL)  audit  stage.  A  
+controlled proof-of-concept benchmark was created because the supplied project materials did not contain a live  
+labelled examination dataset. The benchmark contains 1,600 synthetic script records across four evaluation batches,  
+15% injected anomaly prevalence before the OCR gate, and audit-only protected-group labels. The evaluation uses  
+an OCR confidence gate, an actual Isolation Forest implementation, score classification metrics, regression metrics,  
+AUROC/AUPRC, fairness diagnostics, and a complete state-transition matrix. Across all synthetic records, score  
+classification achieved 84.69% accuracy, 81.02% F1, 4.99 marks MAE, and R² of 0.607. Among 1,523 scripts that  
+passed the OCR gate, the Isolation Forest produced AUROC 0.882 and AUPRC 0.544, with 61.14% recall and  
+46.72% precision at the configured operating point. The workflow routed all 229 detected flags to review before  
+release, while 77 low-confidence scripts were routed to rescanning. The results demonstrate that an integrated  
+quality-control architecture can be evaluated systematically, but they do not establish real-world scoring accuracy,  
+fairness, or deployment readiness. The main contribution is therefore an end-to-end experimental framework and  
+reproducible reporting structure that can be transferred to real anonymised examination data in future work.
+Keywords: On-Screen Marking, Automated Essay Scoring, Handwritten Text Recognition, OCR, DeBERTa, 
+Isolation Forest, Explainable AI, Fairness, Human-in-the-Loop, Quality Assurance
+1. Introduction
+High-volume examination systems must control more than the correctness of an individual score. They must  
+preserve candidate-script linkage, cope with imperfect scans, interpret free-form responses, maintain consistency  
+among markers or automated scoring components, identify unusual scoring behaviour, and provide a defensible  
+route for human review. OSM systems solve much of the operational logistics by converting physical scripts into  
+digital artefacts that can be distributed to evaluators and audited centrally. CBSE, for example, introduced OSM for  
+Class XII examinations from the 2026 session, making this workflow a current operational context rather than a  
+purely theoretical problem [O1].
+Research on automated essay scoring (AES) has evolved from feature-based regression and proprietary scoring  
+engines  toward  neural  and  transformer-based  representations.  Early  commercial  systems  demonstrated  that  
+language features can correlate strongly with human marks, while later work showed the value of recurrent and  
+transformer  architectures  for  semantic  assessment  [1–6].  More  recent  studies  also  emphasise  that  predictive  
+accuracy alone is insufficient: fairness, generalisability, subgroup performance, and validity must be analysed  
+alongside score agreement [10–15]. In parallel, transformer-based OCR systems such as TrOCR and DTrOCR  
+provide stronger document-recognition foundations for handwritten and mixed-quality inputs [8,9].
+The remaining gap is architectural. AES research often starts with already digitised text; OSM platforms primarily  
+address scanning,  workflow, human marking, and result processing; and anomaly-detection research provides  
+statistical tools but not an examination-specific review workflow. The proposed pipeline connects these layers and  
+makes quality-control decisions explicit. The design objective is not to remove humans from high-stakes marking,  
+but to concentrate human attention on low-quality, inconsistent, or statistically unusual cases and make the reason  
+for a flag visible to the reviewer.
+1.1 Problem Statement
+The research problem is to design and evaluate an end-to-end OSM quality-assurance pipeline in which a scanned  
+handwritten  response  can  move  from  secure  intake  to  controlled  release  through  explicit  data-quality  gates,  
+Explainable Fairness-Aware Evaluation Pipeline
+3semantic  evidence,  anomaly  detection,  and  human  review.  A  useful  evaluation  must  therefore  measure  both  
+prediction  quality  and  workflow  correctness.  A  model  that  produces  good  average  scores  but  releases  low-
+confidence scans or unexplained anomalies would not satisfy the broader system requirement.
+1.2 Objectives
+Integrate candidate masking, barcode/QR mapping, OCR quality control, semantic scoring, anomaly detection, 
+and HITL review into one logical pipeline.
+Quantify score agreement using classification and regression measures rather than relying on a single metric.
+Evaluate anomaly detection with known injected anomalies using precision, recall, F1, AUROC and AUPRC.
+Inspect group-wise flagging behaviour using protected attributes that are audit-only and not supplied as model 
+inputs.
+Express the operational lifecycle as explicit states so that flags are reviewed before a script is released.
+1.3 Research Questions
+Table 1. Research questions
+RQ Question
+RQ1How does the integrated scoring workflow perform on controlled synthetic examination records?
+RQ2How effectively does Isolation Forest identify injected quality/anomaly patterns after the OCR gate?
+RQ3Does explicit state routing prevent detected flags from bypassing human review?
+RQ4Are false-alarm and detection rates similar across synthetic audit groups when group membership is not used as a model feature?
+2. Literature Survey
+2.1 Automated Essay and Short-Answer Scoring
+Automated scoring began with systems that engineered observable text features and learned a mapping from those  
+features  to  human  marks.  e-rater,  for  example,  combined  lexical,  syntactic  and  discourse  features  within  a  
+regression-style scoring framework [1]. Neural scoring later introduced representation learning directly from text,  
+with Taghipour and Ng demonstrating recurrent and convolutional approaches for AES [3]. Mayfield and Black  
+subsequently showed that fine-tuned BERT can be competitive while also increasing computational cost, illustrating  
+that a stronger language model is not automatically a better engineering choice [4].
+Transformer-based AES has continued to develop through multi-scale representations and prompt/cross-prompt  
+studies. Wang et al. showed that joint learning over multiple essay granularities can improve BERT-based scoring  
+[5]. Ludwig et al. reported transformer-based scoring experiments that reinforced the feasibility of using pre-trained  
+language representations for essay evaluation [6]. Yang et al. broadened the evaluation lens to accuracy, fairness  
+and generalisability and found that model choice and evaluation setting can change both predictive quality and  
+subgroup behaviour [11]. These findings motivate a pipeline in which semantic scoring is only one layer of the  
+complete assessment system.
+2.2 DeBERTa and Semantic Evidence
+DeBERTa introduces disentangled attention and an enhanced decoding strategy to separate content and position  
+representations [7]. For the proposed pipeline, DeBERTa-v3 is treated as a semantic-scoring component that can  
+estimate similarity and contextual alignment against reference rubrics and peer responses. Importantly, the present  
+paper does not claim a measured DeBERTa-v3 result, because no real response-text corpus was included in the  
+Explainable Fairness-Aware Evaluation Pipeline
+4supplied project package. The controlled benchmark instead represents the output of this layer through measurable  
+semantic features so that the downstream control loop can still be evaluated.
+2.3 Handwritten Text Recognition
+Digitisation quality is a critical upstream dependency. TrOCR uses transformer encoders and decoders for end-to-
+end text recognition and reports strong performance on handwritten as well as printed text [8]. DTrOCR explores a  
+decoder-only transformer design and reports gains across printed, handwritten and scene-text recognition [9]. These  
+studies support the use of confidence-aware recognition, but a high recognition score does not itself guarantee that  
+every examination scan should proceed automatically. The proposed pipeline therefore adds an operational OCR  
+confidence gate before semantic scoring.
+2.4 Fairness in Automated Scoring
+Fairness research demonstrates why overall agreement can hide subgroup differences. Schaller et al. explicitly  
+compare AES methods across learner groups and argue for fairness-aware evaluation rather than accuracy-only  
+optimisation [10]. Yang et al. similarly demonstrate interactions among accuracy, fairness and generalisability [11].  
+More recent work evaluates fairness for LLM-based scoring and distinguishes predictive bias from legitimate  
+proficiency differences [13,14]. Chen et al. introduce fairness measures intended to detect predictive bias in AI-
+assisted writing scoring, strengthening the case for reporting subgroup diagnostics as part of a scoring pipeline  
+rather than as an afterthought [15].
+2.5 Anomaly Detection and Explainability
+Isolation Forest detects unusual observations through recursive isolation rather than requiring labelled anomalies  
+[16]. Extended Isolation Forest addresses geometric artefacts associated with axis-aligned splits [17]. DIFFI adds  
+feature-importance  information  to  make  Isolation  Forest  decisions  easier  to  interpret  [18].  For  high-stakes  
+educational use, explainability matters because a raw anomaly score does not tell a reviewer whether the flag arose  
+from low OCR confidence, unusual peer disagreement, semantic inconsistency, or a large score deviation. LIME  
+and  SHAP  provide  model-agnostic  or  additive  feature-attribution  frameworks  that  can  be  adapted  for  audit  
+interfaces [19,20].
+3. Related Works
+Table 2 positions the proposed design relative to the main classes of prior work. The comparison is functional rather  
+than a head-to-head empirical benchmark: the reviewed literature reports different datasets, metrics, tasks and  
+operating conditions, so numerical comparisons across papers would be misleading.
+Table 2. Functional comparison with related work
+Work class Input / focus Primary strength Gap relevant to this study
+Feature-based AES / e-rater [1,2] Typed essaysMature feature engineering and scoringAssumes clean text; limited control of upstream scan quality and downstream anomaly routing
+Neural / transformer AES [3–7] Digital essay text Strong semantic representationsUsually evaluates scoring, not full OSM workflow or pre-release QA
+DeBERTa family [8] Transformer language modelling Context-sensitive representationsDoes not by itself define examination  workflow or human review policy
+HTR / OCR transformers [8,9] Document imagesImproved recognition of handwritten textRecognition confidence must be operationalised as a release gate
+Fairness-oriented AES [10,11,13,14,15]Text + demographic audit variablesSubgroup analysis and predictive-bias diagnosticsOften separated from document intake and operational routing
+Isolation Forest / EIF / DIFFI [16–18]Tabular anomaly signalsUnsupervised outlier detection + interpretability optionsNeeds domain-specific signals and reviewer-facing explanations
+Proposed pipeline Scanned handwriting + semantic + End-to-end integration with explicit Requires real data and production 
+Explainable Fairness-Aware Evaluation Pipeline
+5Work class Input / focus Primary strength Gap relevant to this study
+QA signals state transitions validation before deployment
+A key distinction is that the contribution is architectural rather than a claim of a new base model. The semantic  
+scoring layer uses an established transformer family; the anomaly layer uses a well-established unsupervised  
+method; and explainability can be attached with established feature-attribution approaches. The research question is  
+whether these components can be connected into a measurable, auditable control loop suitable for OSM.
+4. Methods
+4.1 System Architecture
+Figure 1. End-to-end architecture of the proposed evaluation pipeline. Quality gates and anomaly routing are treated as control  
+decisions rather than optional analytics.
+The  architecture  contains  seven  logical  stages.  Stage  1  maps  the  physical  script  to  a  pseudonymous  system  
+identifier. Stage 2 converts the scanned response to machine-readable text and computes OCR confidence. Stage 3  
+produces semantic evidence for contextual correctness and rubric alignment. Stage 4 assembles quality-assurance  
+signals, including peer consistency. Stage 5 applies Isolation Forest to the quality vector. Stage 6 exposes the  
+reasons for unusual cases to a human reviewer. Stage 7 enforces release only after the required review state is  
+complete.
+4.2 Security and Candidate Anonymity
+Candidate identity is intentionally separated from the scoring representation. The design uses barcode/QR mapping  
+so that the evaluation interface can operate on a pseudonymous script identifier while a secured mapping service  
+retains the link to the candidate record. This separation is treated as a procedural fairness control: demographic or  
+identity fields are not used as scoring inputs, while an authorised audit system can still reconstruct provenance when  
+required.
+4.3 OCR and Quality Gate
+The OCR/HTR stage produces both text and recognition confidence. Let c_i denote the confidence for script i. The  
+gate is defined as: pass_i = 1 if c_i >= 0.70 and pass_i = 0 otherwise. A failed gate moves the script to “Rescan  
+required” and prevents downstream scoring in the controlled benchmark. This is deliberately conservative: it treats  
+upstream uncertainty as a reason to acquire better evidence rather than allowing a low-quality scan to propagate into  
+downstream model output.
+Explainable Fairness-Aware Evaluation Pipeline
+64.4 Semantic Scoring Layer
+For a real implementation, the semantic module is intended to use a DeBERTa-v3 encoder or equivalent transformer  
+model to compare response text with rubric criteria, reference answers, and peer responses. The scoring output is  
+expected to combine semantic similarity, contextual accuracy and coherence. In the controlled benchmark, these are  
+represented by three numeric features in the interval [0,1]. The benchmark therefore measures how the rest of the  
+pipeline behaves when a semantic scorer produces imperfect but structured evidence; it does not claim to reproduce  
+DeBERTa-v3 inference.
+4.5 Anomaly Detection
+For every script that passes the OCR gate, the anomaly feature vector is X_i = [q_i, c_i, s_i, a_i, h_i, g_i, e_i],  
+where q is OCR quality, c is OCR confidence, s is semantic similarity, a is semantic accuracy, h is coherence, g is  
+peer-consistency gap, and e is absolute score error. A standard Isolation Forest with 300 estimators, contamination  
+= 0.15, and random seed 42 was fitted to the passed-script feature matrix. A higher transformed anomaly score  
+indicates greater isolation. The evaluation uses known injected anomaly labels only for validation; the detector itself  
+is not trained on those labels.
+4.6 Controlled Synthetic Benchmark
+Because the source project was still at the design stage, a deterministic benchmark was constructed specifically to  
+test the reporting pipeline. The benchmark contains 1,600 script records split evenly into four evaluation batches.  
+Each  record  includes  an  actual  score,  a  predicted  score,  OCR  quality/confidence,  semantic  evidence,  peer-
+consistency gap, a protected-group label used only for audit, and a ground-truth anomaly label. Fifteen percent of  
+records are injected with one primary anomaly mechanism: score drift, OCR degradation, or peer inconsistency.  
+The four batches use different noise profiles so that batch-level results can be compared without implying that the  
+system learned between batches.
+Table 3. Controlled benchmark configuration
+Parameter Setting
+Total scripts 1,600 (4 batches × 400)
+Random seed 42
+Injected anomaly prevalence 15% before OCR gating
+OCR confidence gate 0.70
+Isolation Forest 300 trees
+Isolation Forest contamination 0.15
+Decision threshold for class metrics 70 marks
+Protected group labels Group A / Group B; audit-only
+Primary anomaly mechanisms Score drift; OCR degradation; peer inconsistency
+Table 4. Evaluation feature definitions
+Feature Role Expected relationship with anomaly
+OCR quality Image/text-recognition quality Lower values indicate degraded scans
+OCR confidence Recognition certainty / gate Lower values increase rescan risk
+Semantic similarity Response-to-reference agreement Lower values can indicate semantic mismatch
+Semantic accuracy Contextual/rubric alignment Lower values can indicate scoring uncertainty
+Coherence Logical consistency signal Lower values can indicate response irregularity
+Explainable Fairness-Aware Evaluation Pipeline
+7Feature Role Expected relationship with anomaly
+Peer-consistency gap Distance from comparable scoring patterns Higher values indicate unusual scoring
+Score errorAbsolute difference between actual and predicted score in controlled benchmarkHigher values represent injected scoring drift
+4.7 Evaluation Metrics
+Score classification is evaluated using accuracy, precision, recall, F1-score and Cohen’s kappa after thresholding at  
+70 marks. Score agreement is also assessed with Mean Absolute Error (MAE), Root Mean Squared Error (RMSE),  
+and R². For anomaly detection, accuracy, precision, recall, F1, AUROC and AUPRC are computed against the  
+injected anomaly labels for scripts that passed OCR. Fairness diagnostics report group-wise true-positive rate  
+(TPR), false-positive rate (FPR), flag rate and precision. Finally, state-transition counts quantify whether a flagged  
+script reaches review before release.
+Accuracy = (TP + TN) / (TP + TN + FP + FN)
+Precision = TP / (TP + FP)
+Recall = TP / (TP + FN)
+F1 = 2 × Precision × Recall / (Precision + Recall)
+MAE = (1/n) Σ |y_i − ŷ_i|;   RMSE = sqrt[(1/n) Σ (y_i − ŷ_i)²]
+R² = 1 − Σ(y_i − ŷ_i)² / Σ(y_i − ȳ)²
+5. Results
+The results below are deterministic outputs of the controlled benchmark. They are included to make the proposed  
+evaluation  pipeline  concrete  and  reproducible.  They  should  not  be  interpreted  as  live  examination-board  
+performance or as evidence that a deployed DeBERTa-v3/OCR system has reached the reported values.
+5.1 Overall Scoring Performance
+Table 5. Overall score-evaluation metrics
+Metric Value
+Number of scripts 1,600
+OCR pass rate 95.19%
+Accuracy 84.69%
+Precision 81.59%
+Recall 80.46%
+F1-score 81.02%
+Cohen’s kappa 0.682
+MAE 4.994 marks
+RMSE 6.720 marks
+R² 0.607
+Explainable Fairness-Aware Evaluation Pipeline
+8
+Figure 2. Score classification performance across the four controlled evaluation batches.
+Figure 3. Score error across evaluation batches. Batch 4 has the lowest MAE and RMSE in the controlled benchmark.
+Explainable Fairness-Aware Evaluation Pipeline
+9
+Figure 4. Overall confusion matrix for the 70-mark score-classification threshold.
+Explainable Fairness-Aware Evaluation Pipeline
+10
+Figure 5. Actual versus predicted scores for the full controlled benchmark. The diagonal represents exact score agreement.
+Figure 6. Distribution of predicted-minus-actual score errors.
+Explainable Fairness-Aware Evaluation Pipeline
+11Table 6. Batch-wise score metrics
+BatchnOCR passAccuracyPrecisionRecallF1KappaMAERMSER²
+Batch 140095.2%0.8200.7600.7500.7550.6135.4007.0950.525
+Batch 240093.2%0.8120.8110.7610.7850.6195.8267.4990.522
+Batch 340096.8%0.8600.8170.8380.8270.7104.8446.4420.649
+Batch 440095.5%0.8950.8700.8700.8700.7823.9075.7080.722
+Batch 4 has the strongest controlled score agreement: accuracy is 0.895, F1 is 0.870, MAE is 3.907 marks, and R² is  
+0.722. Because the four batches were generated with different noise profiles rather than trained sequentially, this  
+pattern should be interpreted as sensitivity to evaluation conditions, not evidence of model learning over time.
+5.2 OCR Quality and Gating
+Figure 7. OCR confidence distribution and the 0.70 gate threshold used for rescan routing.
+Table 7. End-to-end routing outcomes
+Outcome Count Share of all scripts
+Passed OCR gate 1523 95.19%
+Rescan required 77 4.81%
+Flagged after evaluation 229 14.31%
+Directly released 1294 80.88%
+Explainable Fairness-Aware Evaluation Pipeline
+12
+Figure 8. End-to-end routing outcomes: rescan-required scripts, flagged/reviewed scripts, and directly released scripts.
+5.3 Anomaly Detection
+Table 8. Anomaly-detection performance
+Metric Isolation Forest
+Scripts evaluated after OCR gate 1,523
+Observed anomaly prevalence 11.49%
+Flag rate 15.04%
+Accuracy 0.875
+Precision 0.467
+Recall 0.611
+F1-score 0.530
+AUROC 0.882
+AUPRC 0.544
+Explainable Fairness-Aware Evaluation Pipeline
+13
+Figure 9. ROC curve for Isolation Forest against injected anomaly labels on OCR-passed scripts.
+Explainable Fairness-Aware Evaluation Pipeline
+14
+Figure 10. Precision–recall curve for Isolation Forest. AUPRC is especially informative because anomalies are a minority class.
+Figure 11. Anomaly-score distributions for non-anomalous and injected-anomaly scripts.
+Explainable Fairness-Aware Evaluation Pipeline
+15
+Figure 12. Comparison of a fixed OCR/peer heuristic with Isolation Forest. The heuristic achieves higher precision at the chosen  
+threshold, while Isolation Forest gives higher recall and substantially higher AUROC.
+The controlled Isolation Forest reaches AUROC 0.882, indicating useful ranking separation in the synthetic feature  
+space. At the configured contamination level, recall is 0.611 and precision is 0.467. The fixed OCR-plus-peer  
+heuristic is more precise at its chosen threshold (0.784 precision versus 0.467) but has lower recall (0.434) and  
+much lower AUROC (0.709). This illustrates why the anomaly layer should be evaluated at more than one operating  
+point: a detector can have good ranking quality while producing a practical precision–recall trade-off at a particular  
+flagging budget.
+Explainable Fairness-Aware Evaluation Pipeline
+165.4 Feature Relationships
+Figure 13. Correlation heatmap for the anomaly feature space among OCR, semantic, peer-consistency and score-error signals.
+The correlation structure shows why multi-signal anomaly detection is useful. OCR-related variables are positively  
+related, while peer gap and score error capture different aspects of an unusual evaluation. This separation reduces  
+the need to treat one measurement as a complete proxy for script quality. At the same time, the controlled feature set  
+is intentionally structured, so its correlation pattern should not be assumed to match a live examination population.
+5.5 Fairness Audit
+The benchmark assigns Group A or Group B labels independently of the anomaly detector and does not supply  
+group membership as an input feature. The audit therefore asks a narrow question: when the detector is blind to  
+group membership, how similar are observed error rates under the controlled data-generating process? This is not  
+equivalent to a real fairness validation because the synthetic groups are not representative of any real student  
+population.
+Table 9. Group-wise anomaly audit
+GroupnTruth anomaly rateFlag rateTPRFPRPrecision
+Group A7740.1070.1500.6630.0880.474
+Group B7490.1230.1510.5650.0930.460
+Explainable Fairness-Aware Evaluation Pipeline
+17
+Figure 14. Group-wise true-positive and false-positive rates in the controlled fairness audit.
+The simulated FPR values are close (0.088 for Group A and 0.093 for Group B), while TPR differs more visibly  
+(0.663 versus 0.565). The difference is a warning not to equate demographic blindness with demonstrated fairness:  
+even with group labels excluded from the model, unequal observed detection rates can arise from different group-
+specific anomaly prevalence and sampling variation. A real audit would require representative protected attributes,  
+sufficient sample sizes, confidence intervals, and a clearly justified definition of acceptable disparity [9,10,15].
+Explainable Fairness-Aware Evaluation Pipeline
+185.6 State Transitions and Release Control
+Figure 15. State-transition matrix for the complete controlled workflow.
+Table 10. State-transition counts
+From state To state Count Interpretation
+OCR pending Rescan required 77Low confidence blocked before evaluation
+OCR pending Evaluated 1,523 Passed OCR gate
+Evaluated Flagged 229 Isolation Forest flagged a case
+Evaluated Released 1,294No anomaly flag at configured threshold
+Flagged Reviewed 229All detected flags entered HITL review
+Reviewed Released 229Controlled workflow released reviewed cases
+The operational property of interest is not simply the number of flags; it is whether a flag can bypass review. In this  
+benchmark, all 229 flagged scripts move from Evaluated to Flagged, then Flagged to Reviewed, and only then  
+Reviewed to Released. Thus the review-coverage rate is 100% for detected flags. The result validates the state-
+machine logic of the prototype, not the sensitivity of the underlying detector in live use.
+Explainable Fairness-Aware Evaluation Pipeline
+196. Discussion
+6.1 What the Controlled Results Show
+First, the architecture supports a multi-stage definition of quality. The OCR gate prevents low-confidence inputs  
+from silently becoming downstream scoring errors. Second, semantic and operational signals can be represented  
+jointly in an unsupervised detector rather than relying on one rule. Third, a state machine makes the release policy  
+explicit and therefore measurable. These properties are distinct from the accuracy of any individual model and  
+would remain relevant even if a future implementation replaced DeBERTa or Isolation Forest with another model  
+family.
+The score metrics also show why multiple measures are needed. An accuracy of 0.847 alone does not reveal the  
+magnitude of mark error; the MAE of 4.994 marks and RMSE of 6.720 marks provide a more direct view of scoring  
+deviations, while kappa measures agreement beyond chance for the binary thresholded decision. The batch results  
+demonstrate sensitivity to the simulated noise profile, supporting the need for robustness analysis rather than a  
+single headline number.
+6.2 Implications for OSM Quality Assurance
+The design treats quality assurance as a pre-release control layer. Existing OSM systems can already provide  
+scanning, distribution, automated totaling and human review, while commercial platforms also use seeded scripts  
+and other marking checks [O2]. The proposed pipeline extends that operational view by making semantic evidence  
+and statistical outliers first-class audit signals. A reviewer can therefore receive a case together with an explanation  
+of which signals were unusual, rather than encountering the problem only through aggregate result reconciliation.
+6.3 Explainability Strategy
+A production implementation should not expose only a scalar Isolation Forest score. The review interface should  
+present a ranked evidence panel such as: OCR confidence below threshold; peer-consistency gap above historical  
+range; semantic similarity below rubric tolerance; or score deviation inconsistent with comparable responses. DIFFI  
+provides a direct feature-importance route for Isolation Forest decisions [18], while LIME and SHAP offer general  
+attribution frameworks [19,20]. The choice should be validated for stability and faithfulness, particularly because  
+explanations themselves can be misleading if they are not tied to the true decision function.
+6.4 Fairness Interpretation
+Fairness is treated here as an audit property, not as the absence of demographic data. Candidate masking reduces the  
+possibility of direct identity-based influence, but fairness can still be affected by handwriting differences, language  
+proficiency,  prompt  structure,  OCR  error,  or  systematic  scoring  behaviour.  Recent  AES  research  shows  that  
+accuracy and fairness can move differently across models and populations [7,9,15], so a real system should maintain  
+protected attributes in a secure audit store rather than discarding the possibility of post-hoc fairness evaluation.
+7. Limitations
+Table 11. Study limitations and next steps
+Limitation Consequence Required next step
+Synthetic benchmark rather than real student scriptsReported metrics cannot establish production or educational validityCollect anonymised real scripts with independent human labels
+No live OCR/HTR inferenceOCR confidence and text quality are simulated featuresEvaluate TrOCR/DTrOCR or an equivalent HTR model on representative scans
+No live DeBERTa-v3 scoring Semantic features are structured proxiesRun a real transformer scorer and compare against multiple human raters
+Synthetic anomaly labelsDetection performance depends on the injected anomaly mechanismsUse expert-labelled QA failures and naturally occurring outliers
+Explainable Fairness-Aware Evaluation Pipeline
+20Limitation Consequence Required next step
+Protected groups are synthetic audit labels Fairness differences are not generalisablePerform subgroup analysis using ethically governed real metadata
+Single Isolation Forest configurationThreshold/contamination choices may change recall and false alarmsTune contamination and assess calibration on held-out data
+No statistical confidence intervals or repeated external splitsUncertainty around estimates is not quantifiedUse repeated cross-validation/bootstrapping and an  untouched test set
+No latency/cost evaluation Operational scale is not establishedMeasure OCR, semantic, anomaly and review latency at expected script volume
+8. Conclusion
+This paper develops a complete research and evaluation structure for an explainable fairness-aware OSM pipeline.  
+The system connects secure script intake, OCR confidence gating, transformer-based semantic evidence, peer-
+consistency analysis, Isolation Forest anomaly detection, interpretable audit signals, and explicit HITL release  
+states. A deterministic controlled benchmark with 1,600 observations was used to ensure that the paper contains  
+measurable results without presenting synthetic values as live examination performance. Under that benchmark,  
+score classification reached 84.69% accuracy and 81.02% F1, while the anomaly detector achieved AUROC 0.882  
+and 61.14% recall at the configured operating point. The state machine routed every detected flag through review  
+before release and routed 77 low-confidence scans to rescanning.
+The central conclusion is methodological: an OSM evaluation system should be judged as a control loop, not only  
+as a scorer. Prediction quality, input quality, anomaly sensitivity, subgroup behaviour, explainability, and release-
+state correctness must be measured together. The present results demonstrate that such an evaluation is feasible and  
+reproducible, but the study deliberately stops short of claiming real-world effectiveness. Real validation requires  
+representative examination scripts, independent human ratings, genuine OCR/HTR outputs, genuine transformer  
+inference, realistic anomaly labels, and governance-approved fairness attributes.
+9. Future Work
+Build a real anonymised OSM dataset containing scanned handwritten scripts, rubric criteria, human marks, 
+OCR confidence, and reviewer actions; maintain strict separation between evaluation data and identifying 
+information.
+Benchmark multiple HTR models and real DeBERTa-v3 scoring configurations, including calibration and 
+prompt/rubric sensitivity, using train/validation/test separation and repeated external evaluation.
+Extend anomaly detection to Extended Isolation Forest and interpretable variants such as DIFFI, then compare 
+with supervised QA classifiers where reliable labels exist.
+Introduce fairness evaluation across meaningful groups and proficiency bands using TPR, FPR, calibration 
+error, score error distributions and uncertainty intervals.
+Add reviewer-time measurements, explanation stability, inter-rater agreement, audit logs, and cost/latency 
+analysis to quantify operational value before any deployment decision.
+Run an ablation study removing the OCR gate, peer-consistency features, anomaly detection, and explainability  
+layer one at a time to isolate which components provide measurable benefit.
+10. Reproducibility and Implementation Notes
+The controlled benchmark was generated deterministically with random seed 42. The paper package contains the  
+generated CSV results, plotting script, experiment script, and figures. To reproduce the controlled results in a  
+Python environment with NumPy, pandas, scikit-learn and Matplotlib installed, run the experiment script followed  
+by the figure-generation script. The output tables and figures in this document are derived from those generated  
+CSV files.
+Explainable Fairness-Aware Evaluation Pipeline
+21python run_controlled_experiment.py
+python make_figures.py
+For a real implementation, the synthetic benchmark should be replaced rather than merged with live data. The same  
+evaluation  schema  can  be  retained:  script  identifier,  audit  metadata,  OCR  quality,  semantic  evidence,  peer-
+consistency features, anomaly score, predicted score, reference/human score, fairness labels in a controlled audit  
+store, and state transition events.
+References — Research Papers
+[1] Attali, Y., & Burstein, J. (2006). Automated essay scoring with e-rater® v.2. Journal of Technology, Learning, and Assessment, 
+4(3).
+[2] Rudner, L. M., Garcia, V., & Welch, C. (2006). An evaluation of IntelliMetric™ essay scoring system. The Journal of Technology, 
+Learning and Assessment, 4(4).
+[3] Taghipour, K., & Ng, H. T. (2016). A neural approach to automated essay scoring. Proceedings of EMNLP 2016, 1882–1891. 
+https://doi.org/10.18653/v1/D16-1193.
+[4] Mayfield, E., & Black, A. W. (2020). Should you fine-tune BERT for automated essay scoring? Proceedings of BEA 2020, 151–
+162. https://doi.org/10.18653/v1/2020.bea-1.15.
+[5] Ludwig, S., Mayer, C., Hansen, C., Eilers, K., & Brandt, S. (2021). Automated essay scoring using transformer models. Psych, 3(4),  
+897–915. https://doi.org/10.3390/psych3040056.
+[6] Wang, Y., Wang, C., Li, R., & Lin, H. (2022). On the use of BERT for automated essay scoring: Joint learning of multi-scale essay 
+representation. Proceedings of NAACL-HLT 2022, 3416–3425. https://doi.org/10.18653/v1/2022.naacl-main.249.
+[7] He, P., Liu, X., Gao, J., & Chen, W. (2021). DeBERTa: Decoding-enhanced BERT with disentangled attention. International 
+Conference on Learning Representations (ICLR 2021).
+[8] Li, M., Lv, T., Chen, J., Cui, L., Lu, Y., Florencio, D., Zhang, C., Li, Z., & Wei, F. (2023). TrOCR: Transformer-based optical 
+character recognition with pre-trained models. Proceedings of the AAAI Conference on Artificial Intelligence, 37(11), 13094–
+13102. https://doi.org/10.1609/aaai.v37i11.26538.
+[9] Fujitake, M. (2024). DTrOCR: Decoder-only transformer for optical character recognition. Proceedings of the IEEE/CVF Winter 
+Conference on Applications of Computer Vision, 8025–8035.
+[10] Schaller, N.-J., Ding, Y., Horbach, A., Meyer, J., & Jansen, T. (2024). Fairness in automated essay scoring: A comparative 
+analysis of algorithms on German learner essays from secondary education. Proceedings of BEA 2024, 210–221.
+[11] Yang, K., Raković, M., Li, Y., Guan, Q., Gašević, D., & Chen, G. (2024). Unveiling the tapestry of automated essay scoring: A 
+comprehensive investigation of accuracy, fairness, and generalizability. Proceedings of the AAAI Conference on Artificial 
+Intelligence, 38(20), 22466–22474. https://doi.org/10.1609/aaai.v38i20.30254.
+[12] Aljuaid, H., Alhothali, A., Alzamzami, O., Assalahi, H., & Aldosemani, T. (2025). ET-GNN: Ensemble transformer-based graph 
+neural networks for holistic automated essay scoring. IEEE Access, 13, 58746–58758. 
+https://doi.org/10.1109/ACCESS.2025.3556352.
+[13] Huang, Y., & Wilson, J. (2025). Evaluating LLM-based automated essay scoring: Accuracy, fairness, and validity. Proceedings of 
+the Artificial Intelligence in Measurement and Education Conference (AIME-Con): Works in Progress.
+[14] Oketch, K., Lalor, J. P., Yang, Y., & Abbasi, A. (2025). Bridging the LLM accessibility divide? Performance, fairness, and cost of  
+closed versus open LLMs for automated essay scoring. Proceedings of GEM² 2025, 655–669.
+[15] Chen, G., Wu, A. D., & Zhang, C. (2026). Assessing fairness in AI-assisted writing scoring: Developing fairness measures to 
+detect predictive bias in automated essay scoring. Assessing Writing, 69, 101066. https://doi.org/10.1016/j.asw.2026.101066.
+[16] Liu, F. T., Ting, K. M., & Zhou, Z.-H. (2012). Isolation-based anomaly detection. ACM Transactions on Knowledge Discovery 
+from Data, 6(1), Article 3, 1–39. https://doi.org/10.1145/2133360.2133363.
+[17] Hariri, S., Kind, M. C., & Brunner, R. J. (2018). Extended Isolation Forest. arXiv:1811.02141.
+[18] Carletti, M., Terzi, M., & Susto, G. A. (2022). Interpretable anomaly detection with DIFFI: Depth-based feature importance of 
+Isolation Forest. Engineering Applications of Artificial Intelligence. https://doi.org/10.1016/j.engappai.2022.105730.
+[19] Ribeiro, M. T., Singh, S., & Guestrin, C. (2016). “Why should I trust you?”: Explaining the predictions of any classifier. 
+Proceedings of KDD 2016, 1135–1144. https://doi.org/10.1145/2939672.2939778.
+[20] Lundberg, S. M., & Lee, S.-I. (2017). A unified approach to interpreting model predictions. Advances in Neural Information 
+Processing Systems (NeurIPS 2017), 4765–4774.
+Explainable Fairness-Aware Evaluation Pipeline
+22Operational and Project Sources
+[O1] Central Board of Secondary Education. (2026). Introduction of On Screen Marking (OSM) for Class XII Examinations. CBSE 
+circular, 9 February 2026. https://www.cbse.gov.in/
+[O2] RM. (n.d.). Cambridge Assessment / RM Assessor case study and assessment platform documentation. RM Results. 
+https://content.rmresults.com/case-study-cambridge-v1
+[P1] Project specification and comparative-study materials supplied with this paper package (DA1 and DA2 documents, 2026).
+Appendix A. Controlled Benchmark Schema
+The  generated  controlled_results.csv  contains  one  row  per  synthetic  script.  Core  fields  are  sample_id,  batch,  
+protected_group,  ground_truth_anomaly,  anomaly_type,  actual_score,  predicted_score,  actual_class,  
+predicted_class,  ocr_quality,  ocr_confidence,  semantic_similarity,  semantic_accuracy,  coherence,  
+peer_consistency_gap, score_error, ocr_gate_pass, anomaly_score, flagged and state_end.
+Appendix B. Interpretation of the Reported Results
+The numbers are valid for the supplied controlled synthetic benchmark and are reproducible from the included 
+code.
+They are not estimates of performance on real student writing or an operational CBSE/RM workflow.
+The Isolation Forest is a genuine implementation; the semantic and OCR layers are represented by structured 
+synthetic features.
+The fairness audit is deliberately narrow and should be replaced with a governance-approved real-group audit 
+before any educational deployment.

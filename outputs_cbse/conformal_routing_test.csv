@@ -1,0 +1,209 @@
+sample_id,protected_group,fair_class,point_prediction,prediction_set,set_size,route
+OSM_0006,Group B,3,2,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_0014,Group B,3,2,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_0033,Group A,4,4,"[3, 4, 5]",3,Human marker
+OSM_0040,Group B,2,2,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_0042,Group B,1,2,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_0043,Group A,3,4,"[3, 4, 5]",3,Human marker
+OSM_0064,Group B,3,4,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_0066,Group B,3,2,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_0094,Group B,2,2,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_0096,Group B,3,2,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_0106,Group B,4,4,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_0107,Group A,3,2,"[0, 1, 2, 3]",4,Human marker
+OSM_0118,Group B,1,2,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_0142,Group B,2,2,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_0162,Group B,3,2,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_0168,Group B,3,4,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_0178,Group B,3,4,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_0183,Group A,2,2,"[0, 1, 2, 3]",4,Human marker
+OSM_0190,Group B,1,2,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_0208,Group B,3,2,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_0252,Group B,3,4,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_0267,Group A,1,2,"[0, 1, 2, 3]",4,Human marker
+OSM_0271,Group A,4,4,"[3, 4, 5]",3,Human marker
+OSM_0276,Group B,1,2,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_0278,Group B,0,2,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_0280,Group B,1,2,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_0287,Group A,3,4,"[3, 4, 5]",3,Human marker
+OSM_0288,Group B,1,2,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_0291,Group A,3,4,"[3, 4, 5]",3,Human marker
+OSM_0297,Group A,2,2,"[0, 1, 2, 3]",4,Human marker
+OSM_0301,Group A,3,2,"[0, 1, 2, 3]",4,Human marker
+OSM_0302,Group B,3,4,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_0312,Group B,2,2,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_0314,Group B,3,4,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_0315,Group A,1,2,"[0, 1, 2, 3]",4,Human marker
+OSM_0317,Group A,3,2,"[0, 1, 2, 3]",4,Human marker
+OSM_0318,Group B,3,4,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_0324,Group B,3,4,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_0330,Group B,4,2,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_0334,Group B,3,4,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_0336,Group B,4,4,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_0340,Group B,3,4,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_0349,Group A,4,4,"[3, 4, 5]",3,Human marker
+OSM_0350,Group B,2,2,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_0363,Group A,2,2,"[0, 1, 2, 3]",4,Human marker
+OSM_0365,Group A,2,2,"[0, 1, 2, 3]",4,Human marker
+OSM_0393,Group A,2,2,"[1, 2, 3]",3,Human marker
+OSM_0411,Group A,2,2,"[0, 1, 2, 3]",4,Human marker
+OSM_0412,Group B,3,4,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_0417,Group A,3,4,"[3, 4, 5]",3,Human marker
+OSM_0429,Group A,3,4,"[3, 4, 5]",3,Human marker
+OSM_0433,Group A,1,2,"[0, 1, 2, 3]",4,Human marker
+OSM_0441,Group A,2,4,"[4, 5]",2,Human marker
+OSM_0443,Group A,3,2,"[0, 1, 2, 3]",4,Human marker
+OSM_0451,Group A,2,4,"[3, 4, 5]",3,Human marker
+OSM_0453,Group A,3,4,"[3, 4, 5]",3,Human marker
+OSM_0459,Group A,2,2,"[0, 1, 2, 3]",4,Human marker
+OSM_0488,Group B,3,4,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_0491,Group A,3,2,"[0, 1, 2, 3]",4,Human marker
+OSM_0492,Group B,3,4,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_0501,Group A,1,4,"[3, 4, 5]",3,Human marker
+OSM_0508,Group B,3,4,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_0524,Group B,3,4,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_0526,Group B,1,2,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_0529,Group A,4,4,"[3, 4, 5]",3,Human marker
+OSM_0534,Group B,4,4,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_0535,Group A,1,2,"[0, 1, 2, 3]",4,Human marker
+OSM_0536,Group B,3,2,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_0544,Group B,2,2,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_0556,Group B,1,2,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_0561,Group A,1,2,"[1, 2, 3]",3,Human marker
+OSM_0565,Group A,3,2,"[0, 1, 2, 3]",4,Human marker
+OSM_0567,Group A,3,4,"[3, 4, 5]",3,Human marker
+OSM_0618,Group B,1,2,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_0622,Group B,4,4,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_0623,Group A,2,2,"[0, 1, 2, 3]",4,Human marker
+OSM_0629,Group A,4,2,"[0, 1, 2, 3]",4,Human marker
+OSM_0634,Group B,4,4,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_0642,Group B,2,2,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_0643,Group A,3,4,"[3, 4, 5]",3,Human marker
+OSM_0655,Group A,4,4,"[3, 4, 5]",3,Human marker
+OSM_0666,Group B,4,2,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_0668,Group B,2,2,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_0673,Group A,4,4,"[4, 5]",2,Human marker
+OSM_0688,Group B,2,2,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_0690,Group B,4,4,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_0707,Group A,1,2,"[0, 1, 2, 3]",4,Human marker
+OSM_0719,Group A,1,2,"[0, 1, 2, 3]",4,Human marker
+OSM_0722,Group B,1,2,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_0728,Group B,3,2,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_0731,Group A,3,2,"[0, 1, 2, 3]",4,Human marker
+OSM_0733,Group A,3,4,"[3, 4, 5]",3,Human marker
+OSM_0736,Group B,1,2,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_0750,Group B,1,2,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_0753,Group A,2,4,"[4, 5]",2,Human marker
+OSM_0764,Group B,3,4,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_0770,Group B,1,2,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_0780,Group B,4,4,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_0789,Group A,3,4,"[3, 4, 5]",3,Human marker
+OSM_0800,Group B,2,2,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_0810,Group B,3,2,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_0821,Group A,3,4,"[3, 4, 5]",3,Human marker
+OSM_0822,Group B,4,2,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_0829,Group A,1,2,"[0, 1, 2, 3]",4,Human marker
+OSM_0845,Group A,3,4,"[3, 4, 5]",3,Human marker
+OSM_0852,Group B,2,2,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_0862,Group B,1,2,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_0863,Group A,1,2,"[0, 1, 2, 3]",4,Human marker
+OSM_0889,Group A,2,2,"[0, 1, 2, 3]",4,Human marker
+OSM_0894,Group B,3,2,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_0909,Group A,3,4,"[3, 4, 5]",3,Human marker
+OSM_0911,Group A,3,2,"[0, 1, 2, 3]",4,Human marker
+OSM_0920,Group B,1,2,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_0950,Group B,3,4,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_0974,Group B,3,2,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_0978,Group B,2,2,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_0979,Group A,3,4,"[3, 4, 5]",3,Human marker
+OSM_0980,Group B,2,2,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_0987,Group A,3,2,"[1, 2, 3]",3,Human marker
+OSM_0996,Group B,2,2,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_0999,Group A,3,2,"[0, 1, 2, 3]",4,Human marker
+OSM_1008,Group B,2,4,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_1009,Group A,2,2,"[0, 1, 2, 3]",4,Human marker
+OSM_1014,Group B,2,2,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_1019,Group A,0,2,"[0, 1, 2, 3]",4,Human marker
+OSM_1023,Group A,2,2,"[0, 1, 2, 3]",4,Human marker
+OSM_1026,Group B,3,4,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_1029,Group A,2,4,"[3, 4, 5]",3,Human marker
+OSM_1035,Group A,3,2,"[0, 1, 2, 3]",4,Human marker
+OSM_1038,Group B,4,4,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_1040,Group B,2,2,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_1043,Group A,3,4,"[3, 4, 5]",3,Human marker
+OSM_1059,Group A,3,4,"[3, 4, 5]",3,Human marker
+OSM_1077,Group A,4,4,"[3, 4, 5]",3,Human marker
+OSM_1082,Group B,2,2,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_1088,Group B,3,2,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_1094,Group B,4,4,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_1101,Group A,3,2,"[0, 1, 2, 3]",4,Human marker
+OSM_1103,Group A,3,2,"[0, 1, 2, 3]",4,Human marker
+OSM_1112,Group B,4,4,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_1118,Group B,2,2,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_1119,Group A,3,4,"[3, 4, 5]",3,Human marker
+OSM_1136,Group B,4,4,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_1137,Group A,2,2,"[0, 1, 2, 3]",4,Human marker
+OSM_1138,Group B,4,4,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_1139,Group A,4,4,"[3, 4, 5]",3,Human marker
+OSM_1147,Group A,1,2,"[0, 1, 2, 3]",4,Human marker
+OSM_1148,Group B,1,2,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_1182,Group B,3,4,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_1183,Group A,2,2,"[0, 1, 2, 3]",4,Human marker
+OSM_1195,Group A,3,4,"[3, 4, 5]",3,Human marker
+OSM_1200,Group B,4,4,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_1211,Group A,3,2,"[0, 1, 2, 3]",4,Human marker
+OSM_1212,Group B,2,2,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_1213,Group A,2,2,"[0, 1, 2, 3]",4,Human marker
+OSM_1215,Group A,1,2,"[0, 1, 2, 3]",4,Human marker
+OSM_1220,Group B,3,4,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_1237,Group A,2,2,"[0, 1, 2, 3]",4,Human marker
+OSM_1239,Group A,2,2,"[0, 1, 2, 3]",4,Human marker
+OSM_1241,Group A,4,4,"[3, 4, 5]",3,Human marker
+OSM_1248,Group B,3,4,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_1252,Group B,2,2,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_1282,Group B,1,2,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_1288,Group B,3,2,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_1292,Group B,4,4,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_1297,Group A,3,4,"[3, 4, 5]",3,Human marker
+OSM_1302,Group B,2,4,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_1315,Group A,4,2,"[0, 1, 2, 3]",4,Human marker
+OSM_1325,Group A,3,2,"[0, 1, 2, 3]",4,Human marker
+OSM_1328,Group B,1,2,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_1343,Group A,3,4,"[3, 4, 5]",3,Human marker
+OSM_1347,Group A,3,2,"[0, 1, 2, 3]",4,Human marker
+OSM_1354,Group B,2,2,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_1357,Group A,4,4,"[3, 4, 5]",3,Human marker
+OSM_1364,Group B,4,4,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_1366,Group B,4,4,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_1372,Group B,2,2,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_1384,Group B,4,4,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_1394,Group B,1,2,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_1395,Group A,3,2,"[0, 1, 2, 3]",4,Human marker
+OSM_1400,Group B,1,2,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_1401,Group A,3,4,"[3, 4, 5]",3,Human marker
+OSM_1409,Group A,2,2,"[0, 1, 2, 3]",4,Human marker
+OSM_1410,Group B,2,4,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_1411,Group A,2,2,"[0, 1, 2, 3]",4,Human marker
+OSM_1414,Group B,2,2,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_1421,Group A,3,2,"[0, 1, 2, 3]",4,Human marker
+OSM_1422,Group B,4,4,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_1447,Group A,4,4,"[3, 4, 5]",3,Human marker
+OSM_1454,Group B,3,4,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_1469,Group A,3,2,"[0, 1, 2, 3]",4,Human marker
+OSM_1488,Group B,2,2,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_1500,Group B,3,2,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_1509,Group A,2,2,"[0, 1, 2, 3]",4,Human marker
+OSM_1525,Group A,2,4,"[3, 4, 5]",3,Human marker
+OSM_1527,Group A,3,4,"[3, 4, 5]",3,Human marker
+OSM_1528,Group B,2,2,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_1530,Group B,2,2,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_1531,Group A,2,2,"[0, 1, 2, 3]",4,Human marker
+OSM_1537,Group A,1,2,"[0, 1, 2, 3]",4,Human marker
+OSM_1543,Group A,1,2,"[0, 1, 2, 3]",4,Human marker
+OSM_1551,Group A,1,2,"[0, 1, 2, 3]",4,Human marker
+OSM_1559,Group A,2,2,"[0, 1, 2, 3]",4,Human marker
+OSM_1563,Group A,4,4,"[3, 4, 5]",3,Human marker
+OSM_1572,Group B,3,4,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_1573,Group A,3,2,"[0, 1, 2, 3]",4,Human marker
+OSM_1578,Group B,3,4,"[0, 1, 2, 3, 4, 5]",6,Human marker
+OSM_1580,Group B,4,4,"[0, 1, 2, 3, 4, 5]",6,Human marker

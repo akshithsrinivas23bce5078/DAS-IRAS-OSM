@@ -1,0 +1,21 @@
+{
+  "total_scripts": 1600,
+  "release_eligible": 970,
+  "release_eligible_pct": 60.62,
+  "total_defective": 335,
+  "defect_rate_pct": 20.94,
+  "defects_caught_pre_release": 335,
+  "defect_detection_rate_pct": 100.0,
+  "defect_escape_rate_pct": 0.0,
+  "quarantined": 630,
+  "reeval_required": 383,
+  "reeval_completed": 1556,
+  "baseline_reeval_requests": 78,
+  "proposed_reeval_requests": 0,
+  "reeval_reduction_pct": 100.0,
+  "avg_resolution_time_hr": 24.5,
+  "scan_quality_mean": 0.8318,
+  "barcode_valid_pct": 97.0,
+  "totalling_error_pct": 10.0,
+  "payment_failure_pct": 2.0
+}

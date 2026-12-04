@@ -1,0 +1,6 @@
+Evaluator_ID,Assigned_Papers,Completed_Papers,Pending_Papers,Returned_Papers,Rechecked_Papers,Escalated_Papers,Avg_Eval_Time_Min,Unchecked_Total,Totalling_Errors,Completion_Rate,Error_Rate,Recheck_Rate
+EV_01,291,183,108,108,280,73,27.1,12,24,62.9,12.4,96.2
+EV_02,309,191,118,118,296,67,26.8,18,31,61.8,15.9,95.8
+EV_03,329,199,130,130,323,75,27.7,13,28,60.5,12.5,98.2
+EV_04,338,190,148,148,330,91,28.7,22,43,56.2,19.2,97.6
+EV_05,333,207,126,126,327,76,27.0,16,34,62.2,15.0,98.2

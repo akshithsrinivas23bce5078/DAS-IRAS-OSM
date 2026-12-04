@@ -1,0 +1,410 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=0.7in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{longtable}
+\usepackage{pdflscape}
+\usepackage{hyperref}
+\usepackage{float}
+\usepackage{xurl}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue}
+\setlength{\LTleft}{0pt}
+\setlength{\LTright}{0pt}
+
+\title{Sample Evaluation Outputs\\\large Explainable Fairness-Aware Evaluation Pipeline for On-Screen Marking}
+\author{Sample results package}
+\date{14 September 2026}
+
+\begin{document}
+\maketitle
+
+\textbf{Status.} This is a demonstration package, not an empirical research result. The supplied project documents describe a design-stage pipeline and contain no dataset, ground-truth labels, or model predictions. All numeric values in this PDF are deterministic synthetic values generated only to demonstrate the analysis workflow.
+
+\section{Introduction}
+On-Screen Marking (OSM) systems reduce the logistical burden of paper-based examination, but they still face risks from poor scans, identity mismatches, inconsistent marking, and delayed discovery of unusual scoring patterns. This sample paper presents an explainable fairness-aware evaluation pipeline that combines cryptographic identity mapping, hybrid OCR and language-model digitisation, transformer-based semantic scoring, anomaly detection, and human review.
+
+The central research question is: can a single auditable pipeline connect scan-quality control, semantic answer evaluation, and proactive statistical quality assurance before results are released? The proposed design is motivated by the need to show not only a final score, but also the evidence and transition history that produced it.
+
+	extbf{Sample-paper status.} This is a demonstration package, not an empirical research result. The supplied project documents describe a design-stage pipeline and contain no dataset, ground-truth labels, or model predictions. All numeric values in this PDF are deterministic synthetic values generated only to demonstrate the analysis workflow.
+
+\section{Literature Review}
+Automated Essay Scoring (AES) has progressed from surface-feature systems such as Project Essay Grade to feature-rich commercial systems and transformer-based models. Earlier systems relied on length, punctuation, lexical, syntactic, or discourse features. Recent research uses contextual embeddings from BERT, RoBERTa, DeBERTa, Sentence-BERT, and related encoders to compare answers with rubrics or reference responses.
+
+The OSM literature and deployment reports show that large-scale platforms can support scanning, masking, examiner allocation, automated totalling, and seeded-script quality checks. However, these platforms generally focus on human marking workflows rather than semantic scoring of handwritten responses or unsupervised analysis of the complete mark population.
+
+Isolation Forest is an established unsupervised anomaly-detection method for high-dimensional data. It is attractive here because it does not require a complete anomaly label set, but raw isolation scores are not inherently explanatory. DIFFI and related feature-importance approaches are therefore relevant to the proposed auditing interface.
+
+\section{The Survey}
+This paper includes a structured literature and platform survey rather than a participant survey. The survey compares AES and Automated Short Answer Grading systems, deployed OSM platforms, and anomaly-detection research using the following criteria: identity protection, handwriting digitisation, scoring method, anomaly detection, fairness mechanism, explainability, human review, validation evidence, and redress model.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{p{0.23\textwidth}p{0.32\textwidth}p{0.32\textwidth}}
+	oprule
+Criterion & Existing systems surveyed & Proposed sample pipeline \\
+\midrule
+Identity protection & Procedural masking or platform controls & Cryptographic barcode/QR mapping before evaluation \\
+Digitisation & Usually assumes clean text or uses scanning logistics & OCR confidence gate with rescan routing \\
+Scoring & Feature-based, transformer-based, or human marking & DeBERTa-v3 semantic scoring plus human review \\
+Quality assurance & Seeded scripts, tolerance checks, or arithmetic validation & Full-population anomaly scoring with Isolation Forest \\
+Explainability & Often limited or undocumented & Evidence panel with score, confidence, peer gap, and reason \\
+Redress & Frequently reactive and post-result & Proactive routing before release \\
+\bottomrule
+\end{tabular}
+\caption{Structured survey of relevant evaluation-system capabilities.}
+\end{table}
+
+\section{Related Work}
+Legacy AES systems demonstrate that linguistic features can correlate with human scores, but they may reward superficial properties such as length. Transformer-based scoring improves contextual representation and supports semantic comparison, while recent work also highlights risks such as model sensitivity to generated text and domain shift. Deployed OSM platforms demonstrate operational scale, identity masking, examiner allocation, and seeded-script checks. Isolation Forest and its explanation extensions provide the statistical basis for detecting unusual combinations of peer-consistency, OCR, and model-score features.
+
+\section{Research Gaps}
+The survey indicates four gaps. First, AES research generally assumes typed or already-clean text and does not solve the upstream scan-quality problem. Second, OSM platforms provide logistics and human marking but do not usually apply semantic NLP scoring to handwritten answers. Third, seeded-script checks sample examiner behaviour, whereas a full-population anomaly layer can inspect all evaluated scripts. Fourth, anomaly scores alone do not explain why a case was flagged. The proposed architecture addresses these gaps conceptually, but the claims require empirical validation on real examination data.
+
+\section{Methods}
+The sample method has five stages. Identity metadata are mapped to a pseudonymous script identifier. Scanned pages are processed by OCR and an LLM-assisted correction layer, with low-confidence pages paused for rescan. DeBERTa-v3-style embeddings compare the answer with rubric and peer references. The resulting quality, confidence, score, and peer-consistency features are passed to an anomaly detector. Finally, flagged scripts are routed to a senior evaluator who can inspect the evidence and approve, correct, or return the script.
+
+For a reference answer $r$ and response $a$, a conceptual semantic score is
+\begin{equation}
+S_{sem}=w_1\,\operatorname{sim}(a,r)+w_2\,C_{context}+w_3\,C_{coherence}, \qquad \sum_{j=1}^{3}w_j=1.
+\end{equation}
+The combined evaluation score can be represented as
+\begin{equation}
+S_{final}=\alpha S_{sem}+\beta S_{human}+\gamma S_{rubric}, \qquad \alpha+\beta+\gamma=1.
+\end{equation}
+The OCR gate is defined by
+\begin{equation}
+G_{OCR}=\begin{cases}1,& C_{OCR}\geq\tau_{OCR},\\0,& C_{OCR}<\tau_{OCR},\end{cases}
+\end{equation}
+where $\tau_{OCR}$ is selected using a validation set. A zero gate routes the script to rescanning rather than scoring.
+
+\section{System Architecture}
+The architecture has six logical layers: secure intake, OCR and quality control, semantic evaluation, anomaly detection, explainability, and human release control. The secure intake layer separates candidate identity from the pseudonymous script record. The quality layer records OCR confidence and rejects unreadable pages. The semantic layer produces rubric-aware scores. The anomaly layer analyses score and consistency features. The explainability layer exposes the evidence behind a flag, and the HITL layer controls final release.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{p{0.22\textwidth}p{0.64\textwidth}}
+	oprule
+Layer & Main responsibility \\
+\midrule
+Secure intake & Verify barcode/QR identity mapping and create pseudonymous script IDs \\
+OCR quality control & Extract text, retain confidence scores, and route poor scans for rescanning \\
+Semantic evaluation & Compare responses with rubrics and references using contextual embeddings \\
+Anomaly detection & Detect unusual combinations of score, confidence, and peer-consistency signals \\
+Explainable audit & Present feature evidence, score differences, and transition history \\
+HITL release & Allow senior review, correction, approval, and controlled result release \\
+\bottomrule
+\end{tabular}
+\caption{System architecture layers.}
+\end{table}
+
+\section{Data Flow}
+The data flow is: scanned answer book $\rightarrow$ identity verification $\rightarrow$ OCR and confidence gate $\rightarrow$ digitised response $\rightarrow$ rubric and peer comparison $\rightarrow$ predicted score $\rightarrow$ anomaly score $\rightarrow$ HITL review $\rightarrow$ release. Each transition is logged so that a reviewer can reconstruct how a script moved from intake to release.
+
+For state $i$ and state $j$, the empirical transition probability is
+\begin{equation}
+P_{ij}=\frac{N_{ij}}{\sum_k N_{ik}},
+\end{equation}
+where $N_{ij}$ is the number of observed transitions from state $i$ to state $j$. A row with no outgoing transitions is treated as an absorbing state. The state-transition matrix included later is a synthetic example of this audit log.
+
+\section{Scope}
+The package represents the proposed OCR-confidence gate, semantic score comparison, peer-consistency signals, Isolation Forest-style anomaly scores, and human review routing. It must be replaced with real observations before use in a research paper.
+
+\section{Mathematical Equations and Formulae}
+Let $TP$, $TN$, $FP$, and $FN$ denote true positives, true negatives, false positives, and false negatives.
+\begin{align}
+\text{Accuracy} &= \frac{TP+TN}{TP+TN+FP+FN},\\
+\text{Precision} &= \frac{TP}{TP+FP}, \qquad
+\text{Recall} = \frac{TP}{TP+FN},\\
+F1 &= 2\times\frac{\text{Precision}\times\text{Recall}}{\text{Precision}+\text{Recall}},\\
+\kappa &= \frac{p_o-p_e}{1-p_e}.
+\end{align}
+For continuous score predictions $y_i$ and $\hat{y}_i$:
+\begin{align}
+MAE &= \frac{1}{n}\sum_{i=1}^{n}|y_i-\hat{y}_i|,\\
+RMSE &= \sqrt{\frac{1}{n}\sum_{i=1}^{n}(y_i-\hat{y}_i)^2},\\
+R^2 &= 1-\frac{\sum_i(y_i-\hat{y}_i)^2}{\sum_i(y_i-\bar{y})^2}.
+\end{align}
+For an Isolation Forest tree, a normalized path-length score is commonly represented as
+\begin{equation}
+s(x,n)=2^{-E[h(x)]/c(n)},
+\end{equation}
+where $E[h(x)]$ is the mean path length and $c(n)$ is the average unsuccessful-search path length. Higher $s(x,n)$ indicates greater anomaly evidence; a real implementation must document its library's score orientation and threshold convention. The transparent demonstration proxy is
+\begin{equation}
+A=0.35(1-Q_{OCR})+0.35(1-C_{OCR})+0.30G_{peer}.
+\end{equation}
+
+\section{Evaluation Metrics by Testing Round}
+The metrics intentionally vary because each testing round uses a different deterministic synthetic sample.\
+\begin{longtable}{lrrrrrrrrrrr}
+\toprule
+round & accuracy & precision & recall & f1\_score & cohen\_kappa & mae & rmse & r2 & flag\_rate & mean\_ocr\_confidence \\
+\midrule
+\endfirsthead
+\toprule
+round & accuracy & precision & recall & f1\_score & cohen\_kappa & mae & rmse & r2 & flag\_rate & mean\_ocr\_confidence \\
+\midrule
+\endhead
+\midrule
+\multicolumn{11}{r}{Continued on next page} \\
+\midrule
+\endfoot
+\bottomrule
+\endlastfoot
+Round 1 & 0.675000 & 0.850000 & 0.629600 & 0.723400 & 0.350000 & 5.145000 & 6.481800 & 0.659800 & 0.200000 & 0.866600 \\
+Round 2 & 0.550000 & 0.590900 & 0.590900 & 0.590900 & 0.090900 & 5.494800 & 6.961500 & 0.609500 & 0.200000 & 0.856400 \\
+Round 3 & 0.775000 & 0.823500 & 0.700000 & 0.756800 & 0.550000 & 5.209200 & 6.675800 & 0.732300 & 0.200000 & 0.816800 \\
+Round 4 & 0.800000 & 0.722200 & 0.812500 & 0.764700 & 0.591800 & 3.974500 & 4.882100 & 0.845400 & 0.200000 & 0.818100 \\
+\end{longtable}
+
+
+\section{Predicted and Actual Results}
+The following landscape table contains every synthetic row generated for this sample package. The columns include the actual and predicted class, actual and predicted score, OCR signals, anomaly score, and flag status.
+\begin{landscape}
+\begin{longtable}{lrrrrrrrrrrr}
+\toprule
+sample\_id & round & actual\_class & predicted\_class & actual\_score & predicted\_score & ocr\_quality & ocr\_confidence & peer\_consistency\_gap & anomaly\_score & flagged \\
+\midrule
+\endfirsthead
+\toprule
+sample\_id & round & actual\_class & predicted\_class & actual\_score & predicted\_score & ocr\_quality & ocr\_confidence & peer\_consistency\_gap & anomaly\_score & flagged \\
+\midrule
+\endhead
+\midrule
+\multicolumn{11}{r}{Continued on next page} \\
+\midrule
+\endfoot
+\bottomrule
+\endlastfoot
+R01-001 & Round 1 & 1 & 1 & 66.810000 & 64.850000 & 0.857700 & 0.858400 & 0.135900 & 0.140100 & 0 \\
+R01-002 & Round 1 & 0 & 0 & 67.270000 & 70.230000 & 0.822900 & 0.870600 & 0.146800 & 0.151300 & 0 \\
+R01-003 & Round 1 & 1 & 0 & 70.920000 & 69.330000 & 0.711700 & 0.822300 & 0.144100 & 0.206300 & 1 \\
+R01-004 & Round 1 & 0 & 0 & 76.160000 & 79.060000 & 0.737000 & 0.719700 & 0.255900 & 0.266900 & 1 \\
+R01-005 & Round 1 & 0 & 0 & 65.170000 & 72.190000 & 0.847900 & 0.964400 & 0.118100 & 0.101100 & 0 \\
+R01-006 & Round 1 & 1 & 1 & 52.060000 & 41.760000 & 0.695600 & 0.901900 & 0.187400 & 0.197100 & 0 \\
+R01-007 & Round 1 & 1 & 0 & 59.260000 & 61.560000 & 0.779900 & 0.922600 & 0.283400 & 0.189200 & 0 \\
+R01-008 & Round 1 & 1 & 1 & 59.100000 & 49.600000 & 0.824500 & 0.736300 & 0.140900 & 0.196000 & 0 \\
+R01-009 & Round 1 & 0 & 0 & 51.620000 & 55.780000 & 0.918700 & 0.831700 & 0.106100 & 0.119200 & 0 \\
+R01-010 & Round 1 & 1 & 1 & 64.630000 & 72.800000 & 0.700400 & 0.753000 & 0.244300 & 0.264600 & 1 \\
+R01-011 & Round 1 & 1 & 0 & 48.210000 & 34.580000 & 0.856800 & 0.852400 & 0.113400 & 0.135800 & 0 \\
+R01-012 & Round 1 & 1 & 1 & 82.470000 & 100.000000 & 0.842700 & 0.943700 & 0.235200 & 0.145300 & 0 \\
+R01-013 & Round 1 & 1 & 1 & 71.500000 & 66.500000 & 0.785100 & 0.702800 & 0.186100 & 0.235100 & 1 \\
+R01-014 & Round 1 & 1 & 1 & 75.450000 & 72.880000 & 0.852600 & 0.811000 & 0.176900 & 0.170800 & 0 \\
+R01-015 & Round 1 & 1 & 1 & 63.470000 & 70.430000 & 0.866600 & 0.857700 & 0.163200 & 0.145500 & 0 \\
+R01-016 & Round 1 & 0 & 0 & 65.040000 & 78.490000 & 0.821200 & 0.887800 & 0.050900 & 0.117100 & 0 \\
+R01-017 & Round 1 & 1 & 1 & 67.470000 & 69.490000 & 0.765500 & 0.945700 & 0.266200 & 0.180900 & 0 \\
+R01-018 & Round 1 & 0 & 0 & 65.060000 & 59.060000 & 0.863400 & 0.897200 & 0.051200 & 0.099200 & 0 \\
+R01-019 & Round 1 & 0 & 1 & 80.400000 & 84.720000 & 0.990000 & 0.841000 & 0.187400 & 0.115400 & 0 \\
+R01-020 & Round 1 & 0 & 0 & 77.090000 & 80.350000 & 0.837300 & 0.821800 & 0.225800 & 0.187100 & 0 \\
+R01-021 & Round 1 & 1 & 1 & 96.780000 & 100.000000 & 0.875900 & 0.848600 & 0.232300 & 0.166100 & 0 \\
+R01-022 & Round 1 & 1 & 0 & 75.770000 & 82.550000 & 0.785300 & 0.792000 & 0.062900 & 0.166800 & 0 \\
+R01-023 & Round 1 & 0 & 0 & 67.490000 & 71.540000 & 0.744900 & 0.950400 & 0.194200 & 0.164900 & 0 \\
+R01-024 & Round 1 & 0 & 1 & 56.200000 & 55.670000 & 0.768300 & 0.856400 & 0.158400 & 0.178900 & 0 \\
+R01-025 & Round 1 & 1 & 1 & 62.620000 & 55.940000 & 0.640700 & 0.932500 & 0.267000 & 0.229500 & 1 \\
+R01-026 & Round 1 & 1 & 1 & 64.030000 & 61.480000 & 0.795000 & 0.859600 & 0.104300 & 0.152200 & 0 \\
+R01-027 & Round 1 & 1 & 0 & 56.460000 & 56.210000 & 0.829500 & 0.888200 & 0.083600 & 0.123900 & 0 \\
+R01-028 & Round 1 & 1 & 0 & 72.140000 & 79.500000 & 0.699900 & 0.926500 & 0.159900 & 0.178700 & 0 \\
+R01-029 & Round 1 & 0 & 0 & 51.980000 & 55.580000 & 0.651400 & 0.915300 & 0.256600 & 0.228600 & 1 \\
+R01-030 & Round 1 & 1 & 1 & 76.130000 & 82.330000 & 0.836700 & 0.935800 & 0.255500 & 0.156300 & 0 \\
+R01-031 & Round 1 & 1 & 0 & 65.360000 & 66.890000 & 0.701700 & 0.871500 & 0.136300 & 0.190300 & 0 \\
+R01-032 & Round 1 & 1 & 0 & 74.660000 & 74.030000 & 0.757600 & 0.896000 & 0.216100 & 0.186100 & 0 \\
+R01-033 & Round 1 & 1 & 0 & 83.310000 & 76.650000 & 0.783200 & 0.913500 & 0.010000 & 0.109200 & 0 \\
+R01-034 & Round 1 & 1 & 1 & 48.410000 & 56.690000 & 0.874500 & 0.791300 & 0.078400 & 0.140500 & 0 \\
+R01-035 & Round 1 & 1 & 1 & 72.860000 & 75.490000 & 0.692100 & 0.808400 & 0.096800 & 0.203900 & 1 \\
+R01-036 & Round 1 & 1 & 1 & 78.050000 & 77.270000 & 0.868300 & 0.940900 & 0.185200 & 0.122300 & 0 \\
+R01-037 & Round 1 & 0 & 0 & 67.910000 & 56.940000 & 0.723400 & 0.990000 & 0.068700 & 0.120900 & 0 \\
+R01-038 & Round 1 & 1 & 1 & 41.260000 & 37.510000 & 0.938300 & 0.829600 & 0.272700 & 0.163000 & 0 \\
+R01-039 & Round 1 & 0 & 1 & 73.460000 & 70.130000 & 0.651900 & 0.842100 & 0.329200 & 0.275900 & 1 \\
+R01-040 & Round 1 & 1 & 0 & 53.680000 & 54.100000 & 0.923000 & 0.935000 & 0.107100 & 0.081900 & 0 \\
+R02-001 & Round 2 & 1 & 1 & 58.620000 & 61.440000 & 0.806000 & 0.839200 & 0.291500 & 0.211600 & 0 \\
+R02-002 & Round 2 & 1 & 1 & 67.300000 & 65.290000 & 0.799900 & 0.843700 & 0.242700 & 0.197500 & 0 \\
+R02-003 & Round 2 & 1 & 0 & 85.080000 & 84.300000 & 0.808200 & 0.961100 & 0.112100 & 0.114400 & 0 \\
+R02-004 & Round 2 & 1 & 1 & 49.860000 & 53.110000 & 0.701600 & 0.789200 & 0.117400 & 0.213400 & 1 \\
+R02-005 & Round 2 & 0 & 0 & 62.830000 & 72.320000 & 0.842000 & 0.831800 & 0.191100 & 0.171500 & 0 \\
+R02-006 & Round 2 & 0 & 0 & 87.880000 & 80.740000 & 0.777900 & 0.887200 & 0.346600 & 0.221200 & 1 \\
+R02-007 & Round 2 & 1 & 0 & 52.790000 & 61.990000 & 0.947500 & 0.869900 & 0.147600 & 0.108200 & 0 \\
+R02-008 & Round 2 & 1 & 1 & 65.970000 & 73.490000 & 0.933700 & 0.775400 & 0.183600 & 0.156900 & 0 \\
+R02-009 & Round 2 & 1 & 0 & 71.800000 & 69.850000 & 0.770000 & 0.990000 & 0.156200 & 0.130800 & 0 \\
+R02-010 & Round 2 & 0 & 0 & 76.960000 & 80.220000 & 0.783000 & 0.802700 & 0.152700 & 0.190800 & 0 \\
+R02-011 & Round 2 & 0 & 1 & 61.420000 & 61.560000 & 0.865300 & 0.744000 & 0.192600 & 0.194500 & 0 \\
+R02-012 & Round 2 & 1 & 1 & 60.770000 & 63.550000 & 0.794700 & 0.740300 & 0.114700 & 0.197200 & 0 \\
+R02-013 & Round 2 & 0 & 1 & 51.720000 & 54.450000 & 0.874700 & 0.935700 & 0.197200 & 0.125500 & 0 \\
+R02-014 & Round 2 & 0 & 0 & 67.900000 & 65.370000 & 0.728600 & 0.761000 & 0.173900 & 0.230800 & 1 \\
+R02-015 & Round 2 & 1 & 1 & 69.960000 & 79.020000 & 0.825500 & 0.943600 & 0.151200 & 0.126200 & 0 \\
+R02-016 & Round 2 & 1 & 1 & 56.630000 & 72.940000 & 0.860600 & 0.837800 & 0.317700 & 0.200900 & 0 \\
+R02-017 & Round 2 & 1 & 0 & 93.760000 & 100.000000 & 0.790300 & 0.829700 & 0.267800 & 0.213300 & 0 \\
+R02-018 & Round 2 & 1 & 1 & 60.250000 & 67.010000 & 0.804200 & 0.881100 & 0.067000 & 0.130200 & 0 \\
+R02-019 & Round 2 & 1 & 0 & 75.960000 & 75.070000 & 0.855500 & 0.828300 & 0.172100 & 0.162300 & 0 \\
+R02-020 & Round 2 & 0 & 1 & 60.250000 & 53.970000 & 0.877100 & 0.902100 & 0.179200 & 0.131000 & 0 \\
+R02-021 & Round 2 & 1 & 1 & 54.330000 & 61.710000 & 0.838700 & 0.913000 & 0.311900 & 0.180500 & 0 \\
+R02-022 & Round 2 & 0 & 1 & 80.050000 & 86.700000 & 0.768800 & 0.969800 & 0.308000 & 0.183900 & 0 \\
+R02-023 & Round 2 & 0 & 1 & 69.170000 & 73.610000 & 0.795800 & 0.894900 & 0.173200 & 0.160200 & 0 \\
+R02-024 & Round 2 & 1 & 1 & 94.400000 & 89.610000 & 0.765200 & 0.940500 & 0.277400 & 0.186200 & 0 \\
+R02-025 & Round 2 & 0 & 0 & 66.660000 & 65.290000 & 0.806600 & 0.774600 & 0.253900 & 0.222700 & 1 \\
+R02-026 & Round 2 & 0 & 0 & 69.220000 & 72.260000 & 0.809600 & 0.746200 & 0.176900 & 0.208600 & 0 \\
+R02-027 & Round 2 & 1 & 1 & 61.640000 & 60.840000 & 0.585600 & 0.852200 & 0.217400 & 0.262000 & 1 \\
+R02-028 & Round 2 & 1 & 1 & 77.550000 & 78.000000 & 0.895600 & 0.804800 & 0.287700 & 0.191200 & 0 \\
+R02-029 & Round 2 & 0 & 1 & 80.670000 & 89.910000 & 0.739700 & 0.865700 & 0.386700 & 0.254100 & 1 \\
+R02-030 & Round 2 & 1 & 0 & 67.290000 & 69.450000 & 0.701600 & 0.889000 & 0.261700 & 0.221800 & 1 \\
+R02-031 & Round 2 & 1 & 0 & 66.210000 & 59.950000 & 0.788300 & 0.964500 & 0.313300 & 0.180500 & 0 \\
+R02-032 & Round 2 & 0 & 0 & 78.700000 & 80.160000 & 0.739700 & 0.987000 & 0.198500 & 0.155200 & 0 \\
+R02-033 & Round 2 & 1 & 0 & 89.150000 & 75.900000 & 0.782600 & 0.782700 & 0.105700 & 0.183900 & 0 \\
+R02-034 & Round 2 & 0 & 1 & 66.190000 & 76.390000 & 0.747500 & 0.734800 & 0.066100 & 0.201000 & 0 \\
+R02-035 & Round 2 & 1 & 0 & 69.710000 & 72.380000 & 0.831100 & 0.846400 & 0.185200 & 0.168400 & 0 \\
+R02-036 & Round 2 & 0 & 1 & 66.580000 & 72.650000 & 0.874400 & 0.923000 & 0.250100 & 0.145900 & 0 \\
+R02-037 & Round 2 & 0 & 0 & 59.840000 & 48.050000 & 0.533500 & 0.908600 & 0.026600 & 0.203200 & 0 \\
+R02-038 & Round 2 & 1 & 1 & 62.380000 & 61.210000 & 0.786300 & 0.817900 & 0.053100 & 0.154400 & 0 \\
+R02-039 & Round 2 & 0 & 0 & 77.600000 & 85.260000 & 0.770900 & 0.869600 & 0.244100 & 0.199000 & 0 \\
+R02-040 & Round 2 & 0 & 1 & 80.190000 & 62.390000 & 0.719500 & 0.775300 & 0.172200 & 0.228500 & 1 \\
+R03-001 & Round 3 & 1 & 0 & 70.010000 & 72.980000 & 0.701500 & 0.911500 & 0.124800 & 0.172900 & 0 \\
+R03-002 & Round 3 & 0 & 0 & 86.660000 & 86.080000 & 0.863900 & 0.677300 & 0.096600 & 0.189500 & 0 \\
+R03-003 & Round 3 & 1 & 1 & 56.370000 & 53.420000 & 0.853600 & 0.785700 & 0.318500 & 0.221800 & 0 \\
+R03-004 & Round 3 & 0 & 0 & 66.390000 & 68.100000 & 0.791800 & 0.890200 & 0.141900 & 0.153900 & 0 \\
+R03-005 & Round 3 & 0 & 1 & 47.030000 & 46.500000 & 0.840400 & 0.866700 & 0.197200 & 0.161700 & 0 \\
+R03-006 & Round 3 & 1 & 1 & 78.390000 & 86.530000 & 0.766200 & 0.823300 & 0.217900 & 0.209000 & 0 \\
+R03-007 & Round 3 & 1 & 1 & 77.820000 & 68.190000 & 0.804000 & 0.793000 & 0.267200 & 0.221200 & 0 \\
+R03-008 & Round 3 & 0 & 0 & 44.130000 & 37.600000 & 0.573200 & 0.824200 & 0.226100 & 0.278800 & 1 \\
+R03-009 & Round 3 & 0 & 0 & 76.910000 & 69.420000 & 0.884400 & 0.860900 & 0.134400 & 0.129500 & 0 \\
+R03-010 & Round 3 & 0 & 0 & 69.950000 & 64.630000 & 0.694800 & 0.862900 & 0.112700 & 0.188600 & 0 \\
+R03-011 & Round 3 & 0 & 0 & 81.520000 & 94.770000 & 0.731100 & 0.802500 & 0.075300 & 0.185800 & 0 \\
+R03-012 & Round 3 & 1 & 0 & 82.430000 & 84.460000 & 0.736100 & 0.721700 & 0.340700 & 0.292000 & 1 \\
+R03-013 & Round 3 & 0 & 0 & 62.170000 & 67.910000 & 0.621600 & 0.847100 & 0.106500 & 0.217900 & 0 \\
+R03-014 & Round 3 & 0 & 0 & 56.390000 & 43.870000 & 0.683000 & 0.904700 & 0.408800 & 0.266900 & 1 \\
+R03-015 & Round 3 & 1 & 1 & 59.250000 & 59.410000 & 0.692200 & 0.800500 & 0.131500 & 0.217000 & 0 \\
+R03-016 & Round 3 & 0 & 0 & 68.680000 & 80.130000 & 0.822300 & 0.871100 & 0.140600 & 0.149500 & 0 \\
+R03-017 & Round 3 & 1 & 1 & 88.710000 & 88.710000 & 0.774200 & 0.802900 & 0.089800 & 0.174900 & 0 \\
+R03-018 & Round 3 & 1 & 1 & 81.170000 & 75.470000 & 0.722300 & 0.920400 & 0.148000 & 0.169400 & 0 \\
+R03-019 & Round 3 & 0 & 0 & 68.550000 & 66.660000 & 0.816700 & 0.886800 & 0.087000 & 0.129900 & 0 \\
+R03-020 & Round 3 & 1 & 1 & 96.350000 & 100.000000 & 0.711900 & 0.812000 & 0.114100 & 0.200900 & 0 \\
+R03-021 & Round 3 & 1 & 0 & 65.620000 & 71.330000 & 0.625800 & 0.798700 & 0.147600 & 0.245700 & 0 \\
+R03-022 & Round 3 & 0 & 0 & 74.870000 & 68.210000 & 0.639300 & 0.855500 & 0.122000 & 0.213400 & 0 \\
+R03-023 & Round 3 & 0 & 0 & 69.480000 & 68.460000 & 0.747800 & 0.627200 & 0.167800 & 0.269100 & 1 \\
+R03-024 & Round 3 & 1 & 1 & 76.480000 & 78.510000 & 0.741200 & 0.771600 & 0.469800 & 0.311400 & 1 \\
+R03-025 & Round 3 & 0 & 0 & 54.430000 & 68.720000 & 0.695200 & 0.846000 & 0.307100 & 0.252700 & 1 \\
+R03-026 & Round 3 & 1 & 1 & 34.970000 & 30.520000 & 0.777900 & 0.815100 & 0.246300 & 0.216300 & 0 \\
+R03-027 & Round 3 & 0 & 0 & 68.720000 & 62.650000 & 0.714000 & 0.805200 & 0.163100 & 0.217200 & 0 \\
+R03-028 & Round 3 & 1 & 1 & 67.740000 & 65.950000 & 0.853500 & 0.745500 & 0.464100 & 0.279500 & 1 \\
+R03-029 & Round 3 & 0 & 0 & 71.200000 & 73.230000 & 0.719300 & 0.851300 & 0.202800 & 0.211100 & 0 \\
+R03-030 & Round 3 & 0 & 1 & 77.060000 & 92.850000 & 0.650200 & 0.946700 & 0.284400 & 0.226400 & 0 \\
+R03-031 & Round 3 & 1 & 0 & 68.560000 & 70.280000 & 0.785100 & 0.843500 & 0.262300 & 0.208700 & 0 \\
+R03-032 & Round 3 & 1 & 1 & 61.680000 & 56.910000 & 0.749900 & 0.927800 & 0.283000 & 0.197700 & 0 \\
+R03-033 & Round 3 & 1 & 1 & 94.700000 & 91.270000 & 0.714300 & 0.789900 & 0.150700 & 0.218700 & 0 \\
+R03-034 & Round 3 & 0 & 0 & 72.870000 & 72.620000 & 0.728400 & 0.796900 & 0.118000 & 0.201500 & 0 \\
+R03-035 & Round 3 & 0 & 0 & 73.170000 & 74.470000 & 0.813300 & 0.850700 & 0.351100 & 0.222900 & 0 \\
+R03-036 & Round 3 & 1 & 1 & 81.760000 & 90.490000 & 0.890900 & 0.813400 & 0.306800 & 0.195500 & 0 \\
+R03-037 & Round 3 & 1 & 1 & 81.550000 & 73.110000 & 0.784100 & 0.863400 & 0.196000 & 0.182200 & 0 \\
+R03-038 & Round 3 & 1 & 0 & 87.390000 & 84.020000 & 0.700000 & 0.604300 & 0.010000 & 0.246500 & 1 \\
+R03-039 & Round 3 & 1 & 0 & 83.170000 & 79.640000 & 0.742400 & 0.755600 & 0.214900 & 0.240200 & 0 \\
+R03-040 & Round 3 & 0 & 1 & 72.320000 & 83.070000 & 0.789100 & 0.697400 & 0.204800 & 0.241100 & 0 \\
+R04-001 & Round 4 & 0 & 0 & 72.980000 & 83.850000 & 0.761400 & 0.799600 & 0.199000 & 0.213300 & 0 \\
+R04-002 & Round 4 & 1 & 1 & 64.450000 & 57.490000 & 0.670900 & 0.777400 & 0.261700 & 0.271600 & 1 \\
+R04-003 & Round 4 & 0 & 0 & 62.890000 & 63.950000 & 0.796600 & 0.823800 & 0.170800 & 0.184100 & 0 \\
+R04-004 & Round 4 & 0 & 0 & 69.230000 & 70.670000 & 0.815700 & 0.840000 & 0.073400 & 0.142500 & 0 \\
+R04-005 & Round 4 & 0 & 0 & 62.320000 & 58.580000 & 0.639200 & 0.829500 & 0.178200 & 0.239400 & 0 \\
+R04-006 & Round 4 & 0 & 0 & 87.760000 & 85.240000 & 0.669600 & 0.815300 & 0.225600 & 0.248000 & 0 \\
+R04-007 & Round 4 & 1 & 1 & 82.640000 & 73.590000 & 0.679800 & 0.873600 & 0.296000 & 0.245100 & 0 \\
+R04-008 & Round 4 & 1 & 1 & 97.190000 & 95.280000 & 0.793800 & 0.851300 & 0.149800 & 0.169200 & 0 \\
+R04-009 & Round 4 & 0 & 1 & 75.360000 & 76.270000 & 0.753200 & 0.774900 & 0.160100 & 0.213200 & 0 \\
+R04-010 & Round 4 & 0 & 0 & 67.900000 & 68.800000 & 0.672500 & 0.906200 & 0.328100 & 0.245900 & 0 \\
+R04-011 & Round 4 & 1 & 1 & 75.510000 & 80.200000 & 0.808200 & 0.785600 & 0.278300 & 0.225700 & 0 \\
+R04-012 & Round 4 & 1 & 0 & 63.650000 & 62.970000 & 0.814700 & 0.879200 & 0.339000 & 0.208800 & 0 \\
+R04-013 & Round 4 & 0 & 0 & 69.640000 & 79.200000 & 0.555800 & 0.747500 & 0.339800 & 0.345800 & 1 \\
+R04-014 & Round 4 & 1 & 0 & 81.840000 & 79.060000 & 0.730700 & 0.739900 & 0.205700 & 0.247000 & 0 \\
+R04-015 & Round 4 & 1 & 1 & 68.490000 & 72.820000 & 0.907500 & 0.801200 & 0.247800 & 0.176300 & 0 \\
+R04-016 & Round 4 & 1 & 1 & 65.160000 & 68.810000 & 0.794800 & 0.676900 & 0.303600 & 0.276000 & 1 \\
+R04-017 & Round 4 & 0 & 0 & 78.270000 & 80.200000 & 0.781600 & 0.825000 & 0.191400 & 0.195100 & 0 \\
+R04-018 & Round 4 & 0 & 0 & 44.370000 & 42.940000 & 0.756400 & 0.877900 & 0.110700 & 0.161200 & 0 \\
+R04-019 & Round 4 & 1 & 1 & 81.970000 & 84.720000 & 0.843100 & 0.844800 & 0.351700 & 0.214700 & 0 \\
+R04-020 & Round 4 & 0 & 0 & 53.780000 & 59.680000 & 0.840200 & 0.857600 & 0.280600 & 0.189900 & 0 \\
+R04-021 & Round 4 & 1 & 1 & 84.290000 & 85.250000 & 0.619900 & 0.898300 & 0.121300 & 0.205000 & 0 \\
+R04-022 & Round 4 & 0 & 0 & 67.930000 & 71.270000 & 0.670900 & 0.865600 & 0.289100 & 0.249000 & 0 \\
+R04-023 & Round 4 & 0 & 1 & 78.910000 & 73.540000 & 0.612400 & 0.726800 & 0.227400 & 0.299500 & 1 \\
+R04-024 & Round 4 & 1 & 1 & 80.260000 & 86.300000 & 0.759300 & 0.891700 & 0.231200 & 0.191500 & 0 \\
+R04-025 & Round 4 & 0 & 0 & 86.040000 & 77.840000 & 0.737000 & 0.775400 & 0.296200 & 0.259500 & 0 \\
+R04-026 & Round 4 & 0 & 0 & 86.090000 & 91.470000 & 0.646800 & 0.885100 & 0.192800 & 0.221700 & 0 \\
+R04-027 & Round 4 & 0 & 1 & 60.420000 & 62.560000 & 0.651000 & 0.849000 & 0.212600 & 0.238800 & 0 \\
+R04-028 & Round 4 & 0 & 0 & 59.070000 & 69.030000 & 0.732500 & 0.797100 & 0.303300 & 0.255600 & 0 \\
+R04-029 & Round 4 & 0 & 1 & 74.700000 & 72.040000 & 0.663400 & 0.890900 & 0.141700 & 0.198500 & 0 \\
+R04-030 & Round 4 & 1 & 1 & 71.610000 & 71.830000 & 0.703400 & 0.818600 & 0.418900 & 0.293000 & 1 \\
+R04-031 & Round 4 & 0 & 0 & 86.680000 & 83.570000 & 0.803000 & 0.834800 & 0.327600 & 0.225000 & 0 \\
+R04-032 & Round 4 & 1 & 1 & 76.950000 & 75.140000 & 0.642400 & 0.787100 & 0.232100 & 0.269300 & 1 \\
+R04-033 & Round 4 & 0 & 0 & 89.120000 & 95.970000 & 0.774700 & 0.932200 & 0.344300 & 0.205900 & 0 \\
+R04-034 & Round 4 & 1 & 0 & 56.120000 & 58.520000 & 0.782800 & 0.740200 & 0.133200 & 0.206900 & 0 \\
+R04-035 & Round 4 & 0 & 1 & 76.240000 & 70.380000 & 0.662900 & 0.767100 & 0.068600 & 0.220100 & 0 \\
+R04-036 & Round 4 & 0 & 0 & 100.000000 & 100.000000 & 0.731400 & 0.885600 & 0.282500 & 0.218800 & 0 \\
+R04-037 & Round 4 & 1 & 1 & 60.130000 & 55.490000 & 0.782700 & 0.677300 & 0.350100 & 0.294000 & 1 \\
+R04-038 & Round 4 & 0 & 0 & 89.500000 & 87.830000 & 0.740100 & 0.784600 & 0.161000 & 0.214600 & 0 \\
+R04-039 & Round 4 & 1 & 1 & 50.810000 & 57.340000 & 0.841500 & 0.824900 & 0.256500 & 0.193700 & 0 \\
+R04-040 & Round 4 & 0 & 0 & 68.550000 & 73.330000 & 0.657900 & 0.765400 & 0.255100 & 0.278400 & 1 \\
+\end{longtable}
+
+\end{landscape}
+
+\section{Confusion Matrix}
+The Round 4 demonstration confusion matrix is shown in Figure~\ref{fig:confusion}. Rows are actual classes and columns are predicted classes.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.48\textwidth]{figures/02_confusion_matrix_round_4.png}
+\caption{Confusion matrix for the Round 4 demonstration.}
+\label{fig:confusion}
+\end{figure}
+
+\section{State Transition Matrix}
+This matrix is explicitly included because it is required for the audit workflow. Rows represent the current state and columns represent the next state. The counts are synthetic routing counts across four rounds.
+\begin{landscape}
+\begin{longtable}{lrrrrrr}
+\toprule
+ & OCR pending & Evaluated & Flagged & Reviewed & Released \\
+\midrule
+\endfirsthead
+\toprule
+ & OCR pending & Evaluated & Flagged & Reviewed & Released \\
+\midrule
+\endhead
+\midrule
+\multicolumn{6}{r}{Continued on next page} \\
+\midrule
+\endfoot
+\bottomrule
+\endlastfoot
+OCR pending & 0 & 160 & 0 & 0 & 0 \\
+Evaluated & 0 & 0 & 32 & 0 & 128 \\
+Flagged & 0 & 0 & 0 & 32 & 0 \\
+Reviewed & 0 & 0 & 0 & 0 & 32 \\
+Released & 0 & 0 & 0 & 0 & 0 \\
+\end{longtable}
+
+\end{landscape}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\textwidth]{figures/07_state_transition_matrix.png}
+\caption{State transition matrix for OCR pending, evaluated, flagged, reviewed, and released states.}
+\label{fig:transitions}
+\end{figure}
+
+\section{Graphs, Heatmaps, Pie Chart, and Plots}
+\begin{figure}[H]\centering\includegraphics[width=0.95\textwidth]{figures/01_metrics_by_round.png}\caption{Metrics and score error by testing round.}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=0.85\textwidth]{figures/03_feature_correlation_heatmap.png}\caption{Feature correlation heatmap.}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=0.72\textwidth]{figures/04_actual_vs_predicted_scores.png}\caption{Actual versus predicted scores.}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=0.72\textwidth]{figures/05_anomaly_score_distributions.png}\caption{Anomaly-score distributions by testing round.}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=0.55\textwidth]{figures/06_flagged_scripts_pie_chart.png}\caption{Flagged versus not flagged scripts.}\end{figure}
+
+\section{Conclusion}
+This sample package demonstrates the intended evaluation-report structure: score agreement, classification quality, anomaly routing, state transitions, and visual diagnostics are separated and reproducibly generated. The outputs show how performance can be compared across testing rounds and how flagged cases can be routed for human review. They do not validate the proposed pipeline. Empirical conclusions require a documented dataset, ground-truth human marks, OCR ground truth, model versions, train/test partitions, confidence intervals, and a pre-registered anomaly threshold. The next step is to replace the synthetic inputs with real actual labels and model predictions while preserving the audit tables and figure-generation code.
+
+\section{Future Work}
+Future implementation should collect a consented and anonymised corpus of handwritten answers, human rubric scores, OCR transcriptions, and review decisions. The pipeline should then be evaluated using subject-stratified train, validation, and test partitions, confidence intervals, calibration curves, subgroup fairness analysis, and ablation studies for the OCR gate, semantic scorer, anomaly detector, and explanation layer. Thresholds should be selected on validation data rather than tuned on the test set. Further work should compare Isolation Forest with robust covariance, one-class SVM, Local Outlier Factor, and rotated or extended isolation methods. A production system should also measure latency, rescan rates, reviewer workload, correction rates, and the rate of false flags before any operational deployment.
+
+\section{References}
+\begin{enumerate}
+\item Carletti, M., Terzi, M., and Susto, G. A. (2020). \textit{Interpretable anomaly detection with DIFFI: Depth-based isolation forest feature importance}. arXiv:2007.11117.
+\item Liu, F. T., Ting, K. M., and Zhou, Z.-H. (2008/2012). \textit{Isolation forest}.
+\item Rudner, L. M., Garcia, V., and Welch, C. (2006). \textit{An evaluation of IntelliMetric essay scoring system}. The Journal of Technology, Learning and Assessment, 4(4).
+\item Susanto, H., Gunawan, A. A. S., and Hasani, M. F. (2024). \textit{Development of automated essay scoring system using DeBERTa as a transformer-based language model}. Springer.
+\item Xiang, H., Zhang, X., Hu, H., Qi, L., Dou, W., Dras, M., and Beheshti, A. (2023). \textit{OptIForest: Optimal isolation forest for anomaly detection}. arXiv:2306.12703.
+\item DA1 -- FDS Project and DA2 -- Comparative Study, supplied project documents.
+\end{enumerate}
+
+\end{document}
