@@ -1,93 +1,93 @@
 [
   {
-    "sample_id": "OSM_0006",
-    "text": "The answer gives a partial explanation related to history, but an important condition or consequence is missing.",
-    "fair_class": 3,
+    "sample_id": "OSM_1239_9",
+    "text": "The answer gives a partial explanation related to environmental science, but an important condition or consequence is missing.",
+    "fair_class": 1,
     "status": "Scored",
     "scored": true,
     "integrity": {
       "is_synthetic": false,
-      "synthetic_score": 0.6469,
-      "threshold": 0.7647,
+      "synthetic_score": 0.7278,
+      "threshold": 0.7278,
       "status": "calibrated"
     },
     "predicted_class": 2,
-    "expected_score": 2.319,
+    "expected_score": 2.104,
     "explanation": {
-      "holistic_expected": 2.319,
+      "holistic_expected": 2.104,
       "holistic_class": 2,
       "holistic_distribution": [
-        0.002300000051036477,
-        0.07639999687671661,
-        0.5509999990463257,
-        0.34130001068115234,
-        0.028300000354647636,
-        0.000699999975040555
+        0.0007999999797903001,
+        0.10779999941587448,
+        0.6938999891281128,
+        0.1818999946117401,
+        0.015399999916553497,
+        9.999999747378752e-05
       ],
       "traits": {
         "task_response": {
-          "mixture_weight": 0.2038,
-          "expected_score": 2.789,
+          "mixture_weight": 0.0675,
+          "expected_score": 2.881,
           "distribution": [
-            0.0017000000225380063,
-            0.039400000125169754,
-            0.3151000142097473,
-            0.45809999108314514,
-            0.18359999358654022,
-            0.002099999925121665
+            0.00019999999494757503,
+            0.014999999664723873,
+            0.25110000371932983,
+            0.5726000070571899,
+            0.15929999947547913,
+            0.0017999999690800905
           ],
           "evidence_spans": [
             {
               "text": "an important condition or",
-              "attention_mass": 0.2121
+              "attention_mass": 0.2061
             },
             {
               "text": "The answer gives a",
-              "attention_mass": 0.2119
+              "attention_mass": 0.203
             }
           ]
         },
         "lexical_resource": {
-          "mixture_weight": 0.3651,
-          "expected_score": 2.334,
+          "mixture_weight": 0.8595,
+          "expected_score": 2.02,
           "distribution": [
-            0.0020000000949949026,
-            0.07609999924898148,
-            0.5575000047683716,
-            0.3158000111579895,
-            0.04729999974370003,
-            0.0013000000035390258
+            0.0007999999797903001,
+            0.13379999995231628,
+            0.7195000052452087,
+            0.1362999975681305,
+            0.009499999694526196,
+            0.0
           ],
           "evidence_spans": [
             {
-              "text": "consequence is missing .",
-              "attention_mass": 0.214
+              "text": ", but an important",
+              "attention_mass": 0.2052
             },
             {
-              "text": "history , but an",
-              "attention_mass": 0.2111
+              "text": "consequence is missing .",
+              "attention_mass": 0.2051
             }
           ]
         },
         "coherence_cohesion": {
-          "mixture_weight": 0.4311,
-          "expected_score": 2.194,
+          "mixture_weight": 0.0731,
+          "expected_score": 2.797,
           "distribution": [
-            0.0027000000700354576,
-            0.09160000085830688,
-            0.6215000152587891,
-            0.27730000019073486,
-            0.006599999964237213,
-            0.00019999999494757503
+            0.0003000000142492354,
+            0.014600000344216824,
+            0.3199000060558319,
+            0.5196999907493591,
+            0.14409999549388885,
+            0.001500000013038516
           ],
           "evidence_spans": [
             {
               "text": "but an important condition",
-              "attention_mass": 0.2164
+              "attention_mass": 0.2052
             },
             {
               "text": "partial explanation related to",
-              "attention_mass": 0.2155
+              "attention_mass": 0.203
             }
           ]
         }
@@ -101,94 +101,195 @@
     "route": "Human marker (ambiguous)"
   },
   {
-    "sample_id": "OSM_0033",
+    "sample_id": "OSM_0770_18",
+    "text": "The response refers to biology, although the reasoning is vague and some rubric details are absent.",
+    "fair_class": 2,
+    "status": "Scored",
+    "scored": true,
+    "integrity": {
+      "is_synthetic": false,
+      "synthetic_score": 0.3723,
+      "threshold": 0.7278,
+      "status": "calibrated"
+    },
+    "predicted_class": 2,
+    "expected_score": 2.119,
+    "explanation": {
+      "holistic_expected": 2.119,
+      "holistic_class": 2,
+      "holistic_distribution": [
+        0.0008999999845400453,
+        0.1046999990940094,
+        0.6879000067710876,
+        0.18809999525547028,
+        0.018400000408291817,
+        9.999999747378752e-05
+      ],
+      "traits": {
+        "task_response": {
+          "mixture_weight": 0.0675,
+          "expected_score": 2.908,
+          "distribution": [
+            0.0003000000142492354,
+            0.014800000004470348,
+            0.24230000376701355,
+            0.5641999840736389,
+            0.17579999566078186,
+            0.0026000000070780516
+          ],
+          "evidence_spans": [
+            {
+              "text": "vague and some rubric",
+              "attention_mass": 0.2379
+            },
+            {
+              "text": "details are absent .",
+              "attention_mass": 0.2345
+            }
+          ]
+        },
+        "lexical_resource": {
+          "mixture_weight": 0.8595,
+          "expected_score": 2.033,
+          "distribution": [
+            0.0010000000474974513,
+            0.12939999997615814,
+            0.7172999978065491,
+            0.14079999923706055,
+            0.011500000022351742,
+            0.0
+          ],
+          "evidence_spans": [
+            {
+              "text": "vague and some rubric",
+              "attention_mass": 0.2397
+            },
+            {
+              "text": "details are absent .",
+              "attention_mass": 0.2382
+            }
+          ]
+        },
+        "coherence_cohesion": {
+          "mixture_weight": 0.0731,
+          "expected_score": 2.84,
+          "distribution": [
+            0.00039999998989515007,
+            0.013899999670684338,
+            0.2896000146865845,
+            0.5394999980926514,
+            0.15469999611377716,
+            0.0019000000320374966
+          ],
+          "evidence_spans": [
+            {
+              "text": "vague and some rubric",
+              "attention_mass": 0.2349
+            },
+            {
+              "text": "details are absent .",
+              "attention_mass": 0.2326
+            }
+          ]
+        }
+      }
+    },
+    "prediction_set": [
+      1,
+      2,
+      3
+    ],
+    "route": "Human marker (ambiguous)"
+  },
+  {
+    "sample_id": "OSM_0841_54",
     "text": "A correct explanation is that a transformer relies on changing magnetic flux produced by alternating current to induce voltage in the secondary winding Therefore, the described process produces the expected result.",
     "fair_class": 4,
     "status": "Scored",
     "scored": true,
     "integrity": {
       "is_synthetic": false,
-      "synthetic_score": 0.3341,
-      "threshold": 0.7647,
+      "synthetic_score": 0.4261,
+      "threshold": 0.7278,
       "status": "calibrated"
     },
     "predicted_class": 4,
-    "expected_score": 3.858,
+    "expected_score": 3.682,
     "explanation": {
-      "holistic_expected": 3.858,
+      "holistic_expected": 3.682,
       "holistic_class": 4,
       "holistic_distribution": [
-        0.000699999975040555,
-        0.0012000000569969416,
-        0.008999999612569809,
-        0.20309999585151672,
-        0.7006999850273132,
-        0.08529999852180481
+        0.0,
+        0.0008999999845400453,
+        0.03180000185966492,
+        0.29269999265670776,
+        0.6335999965667725,
+        0.04089999943971634
       ],
       "traits": {
         "task_response": {
-          "mixture_weight": 0.2038,
-          "expected_score": 3.976,
+          "mixture_weight": 0.0675,
+          "expected_score": 3.997,
           "distribution": [
-            0.0019000000320374966,
-            0.0027000000700354576,
-            0.013299999758601189,
-            0.1225999966263771,
-            0.7188000082969666,
-            0.14079999923706055
+            9.999999747378752e-05,
+            0.0003000000142492354,
+            0.006899999920278788,
+            0.12849999964237213,
+            0.723800003528595,
+            0.1404000073671341
           ],
           "evidence_spans": [
             {
-              "text": "the described process produces",
-              "attention_mass": 0.1213
+              "text": "explanation is that a",
+              "attention_mass": 0.1353
             },
             {
-              "text": "in the secondary winding",
-              "attention_mass": 0.1213
+              "text": ", the described process",
+              "attention_mass": 0.1323
             }
           ]
         },
         "lexical_resource": {
-          "mixture_weight": 0.3651,
-          "expected_score": 3.866,
+          "mixture_weight": 0.8595,
+          "expected_score": 3.633,
           "distribution": [
-            0.0003000000142492354,
+            0.0,
             0.0010999999940395355,
-            0.0071000000461936,
-            0.21459999680519104,
-            0.677299976348877,
-            0.09950000047683716
+            0.04019999876618385,
+            0.31610000133514404,
+            0.6093999743461609,
+            0.03319999948143959
           ],
           "evidence_spans": [
             {
-              "text": "is that a transformer",
-              "attention_mass": 0.1212
+              "text": "explanation is that a",
+              "attention_mass": 0.1378
             },
             {
-              "text": "current to induce voltage",
-              "attention_mass": 0.1212
+              "text": "transformer relies on changing",
+              "attention_mass": 0.1355
             }
           ]
         },
         "coherence_cohesion": {
-          "mixture_weight": 0.4311,
-          "expected_score": 3.794,
+          "mixture_weight": 0.0731,
+          "expected_score": 3.908,
           "distribution": [
-            0.0008999999845400453,
-            0.0007999999797903001,
-            0.008799999952316284,
-            0.23929999768733978,
-            0.6926000118255615,
-            0.057500001043081284
+            0.00019999999494757503,
+            0.0005000000237487257,
+            0.006399999838322401,
+            0.19480000436306,
+            0.6800000071525574,
+            0.11819999665021896
           ],
           "evidence_spans": [
             {
-              "text": "produced by alternating current",
-              "attention_mass": 0.1213
+              "text": "correct explanation is that",
+              "attention_mass": 0.1337
             },
             {
-              "text": "process produces the expected",
-              "attention_mass": 0.1213
+              "text": "transformer relies on changing",
+              "attention_mass": 0.1315
             }
           ]
         }
@@ -196,109 +297,7 @@
     },
     "prediction_set": [
       3,
-      4,
-      5
-    ],
-    "route": "Human marker (ambiguous)"
-  },
-  {
-    "sample_id": "OSM_0040",
-    "text": "The response mentions economics, but the explanation is incomplete and does not clearly establish the mechanism. proxyterm",
-    "fair_class": 2,
-    "status": "Scored",
-    "scored": true,
-    "integrity": {
-      "is_synthetic": false,
-      "synthetic_score": -12.6194,
-      "threshold": 0.7647,
-      "status": "calibrated"
-    },
-    "predicted_class": 2,
-    "expected_score": 2.34,
-    "explanation": {
-      "holistic_expected": 2.34,
-      "holistic_class": 2,
-      "holistic_distribution": [
-        0.002199999988079071,
-        0.0722000002861023,
-        0.5403000116348267,
-        0.35429999232292175,
-        0.030300000682473183,
-        0.000699999975040555
-      ],
-      "traits": {
-        "task_response": {
-          "mixture_weight": 0.2038,
-          "expected_score": 2.819,
-          "distribution": [
-            0.001500000013038516,
-            0.03720000013709068,
-            0.3001999855041504,
-            0.4650999903678894,
-            0.193900004029274,
-            0.002099999925121665
-          ],
-          "evidence_spans": [
-            {
-              "text": "incomplete and does not",
-              "attention_mass": 0.2127
-            },
-            {
-              "text": "clearly establish the mechanism",
-              "attention_mass": 0.2117
-            }
-          ]
-        },
-        "lexical_resource": {
-          "mixture_weight": 0.3651,
-          "expected_score": 2.358,
-          "distribution": [
-            0.0019000000320374966,
-            0.07410000264644623,
-            0.5426999926567078,
-            0.32850000262260437,
-            0.051500000059604645,
-            0.0013000000035390258
-          ],
-          "evidence_spans": [
-            {
-              "text": "explanation is incomplete and",
-              "attention_mass": 0.212
-            },
-            {
-              "text": "The response mentions economics",
-              "attention_mass": 0.2107
-            }
-          ]
-        },
-        "coherence_cohesion": {
-          "mixture_weight": 0.4311,
-          "expected_score": 2.214,
-          "distribution": [
-            0.0026000000070780516,
-            0.08399999886751175,
-            0.6176000237464905,
-            0.28850001096725464,
-            0.007000000216066837,
-            0.00019999999494757503
-          ],
-          "evidence_spans": [
-            {
-              "text": "The response mentions economics",
-              "attention_mass": 0.2199
-            },
-            {
-              "text": "does not clearly establish",
-              "attention_mass": 0.2186
-            }
-          ]
-        }
-      }
-    },
-    "prediction_set": [
-      1,
-      2,
-      3
+      4
     ],
     "route": "Human marker (ambiguous)"
   }
