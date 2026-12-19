@@ -1069,6 +1069,12 @@ def run_enhanced_experiment(data_path: str, out_dir: str, fast: bool = False, se
     K = 6
     rng = np.random.default_rng(seed)
     df = pd.read_csv(data_path)
+    # Ensure sample_id is unique so downstream merges on sample_id do not cause cartesian row expansion
+    if "sample_id" in df.columns and df["sample_id"].duplicated().any():
+        if "Script_ID" in df.columns and not df["Script_ID"].duplicated().any():
+            df["sample_id"] = df["Script_ID"].astype(str)
+        else:
+            df["sample_id"] = df["sample_id"].astype(str) + "_" + pd.Series(np.arange(len(df))).astype(str)
     summary: dict = {"config": {"K": K, "seed": seed, "proxy_strength": proxy_strength, "alpha": alpha, "fast": fast}}
 
     # ---- Phase 0: CBSE Physical Anomaly Gate --------------------------------------------
@@ -1124,6 +1130,7 @@ def run_enhanced_experiment(data_path: str, out_dir: str, fast: bool = False, se
     raw = ratings.groupby("sample_id")["rating"].mean().rename("raw_mean").reset_index()
     df = df.merge(truth, on="sample_id").merge(fair, on="sample_id").merge(raw, on="sample_id")
     df["fair_class"] = np.clip(np.rint(df["fair_average"]), 0, K - 1).astype(int)
+    is_b = (df["protected_group"] == "Group B").to_numpy()
 
     ratings.to_csv(os.path.join(out_dir, "mfrm_simulated_ratings.csv"), index=False)
     rt.to_csv(os.path.join(out_dir, "mfrm_rater_severity.csv"), index=False)
