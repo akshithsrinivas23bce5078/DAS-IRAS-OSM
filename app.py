@@ -577,6 +577,7 @@ page = st.sidebar.radio(
         "4. 9-Gate Simulator (Scenarios 01–15)",
         "5. Important Plots & 32-Chart Archive",
         "6. Dataset & Question Ledger",
+        "7. Real-World Applications & Future Scope",
     ],
 )
 
@@ -1263,3 +1264,142 @@ elif page == "6. Dataset & Question Ledger":
         cbse_df = load_csv(CBSE_DATASET_PATH, nrows=500)
         st.caption("Showing first 200 rows from `datasets/cbse_2026_osm_dataset.csv` (5,000 scripts).")
         st.dataframe(cbse_df.head(200), width="stretch")
+
+
+# =============================================================================
+# 7. REAL-WORLD APPLICATIONS & FUTURE SCOPE
+# =============================================================================
+elif page == "7. Real-World Applications & Future Scope":
+    st.title("Real-World Applications & Future Scope")
+    st.markdown(
+        "Operational deployment domains for the **DAS-IRAS 9-Gate Pre-Release Control Loop** "
+        "and the engineering roadmap from synthetic benchmark validation to nationwide production rollout."
+    )
+
+    m1, m2, m3, m4 = st.columns(4)
+    m1.metric("Target Deployment Scale", "National & State OSM", "CBSE, ICSE, Universities")
+    m2.metric("Pre-Release Safety Guarantee", "0.0% Defect Escape", "Boolean 9-Gate Closure")
+    m3.metric("Mean Audit Turnaround", "9.7 Hours", "722 Quarantined Scripts")
+    m4.metric("Post-Release Re-eval Drop", "100.0% Reduction", "445 → 0 Student Requests")
+
+    st.divider()
+
+    # -------------------------------------------------------------------------
+    # SECTION 1: REAL-WORLD APPLICATIONS (01 - 06)
+    # -------------------------------------------------------------------------
+    st.subheader("1. Real-World Applications & Deployment Domains (01 – 06)")
+    applications = [
+        (
+            "Application 01 — National & State School Examination Boards (CBSE / ICSE / State Boards)",
+            "Acts as a mandatory pre-publication quality-assurance layer for Class X and Class XII On-Screen Marking "
+            "(such as CBSE's 2026 OSM rollout), catching missing pages, blurred scans, wrong student mappings, "
+            "unchecked answers, and arithmetic totalling errors before results are declared.",
+        ),
+        (
+            "Application 02 — University Controller of Examinations (COE) & Autonomous Colleges",
+            "Integrates with university digital evaluation portals to enforce question-ledger completeness (Gate 5), "
+            "automated sum verification (Gate 6), and second-level moderation sign-off (Gate 7) across multi-campus "
+            "end-semester answer booklets.",
+        ),
+        (
+            "Application 03 — Competitive, Civil Service & Professional Licensure Examinations",
+            "Provides statistically calibrated Split/Mondrian Conformal human routing (95.0% coverage) and MFRM "
+            "rater-severity/group-bias correction (r = 0.984) for high-stakes descriptive examinations (UPSC, State PSCs, "
+            "medical, legal, and chartered accountancy boards).",
+        ),
+        (
+            "Application 04 — Scanning Center Hardware & Digitization Vendor Auditing",
+            "Uses Gate 1 (Barcode > 0.60) and Gate 3 (Legibility ≥ 0.50) telemetry to automatically isolate degraded "
+            "scanner hardware (e.g., SCN-03 failure spikes) and low-DPI batches, triggering immediate hardware "
+            "recalibration and targeted page rescanning.",
+        ),
+        (
+            "Application 05 — Evaluator Workload Governance & Fatigue Management",
+            "Monitors live evaluator completion rates and workload-vs-error correlations across marking panels to enforce "
+            "daily script caps, dynamically rebalance script queues, and curb fatigue-induced omissions on trailing questions.",
+        ),
+        (
+            "Application 06 — Phased Result-Release Command Center for Examination Administrators",
+            "Powers set-by-set release governance (80% Amber / 95% Green readiness thresholds), allowing boards to clear "
+            "verified subject sets on schedule while holding back only quarantined scripts for rapid Human-in-the-Loop closure.",
+        ),
+    ]
+
+    app_cols = st.columns(2)
+    for idx, (title, desc) in enumerate(applications):
+        with app_cols[idx % 2]:
+            st.info(f"**{title}**\n\n{desc}")
+
+    st.markdown("**Per-Gate Pre-Release Interception Telemetry (5,000-Script Benchmark — Research Paper Appendix A)**")
+    gate_pass_df = pd.DataFrame(
+        [
+            {"Gate": "G1 — Barcode Gate", "Pass Count": "4,887 / 5,000", "Pass Rate (%)": 97.74, "Operational Role": "Blocks unreadable barcodes & flags faulty scanner IDs"},
+            {"Gate": "G2 — Pages Gate", "Pass Count": "4,250 / 5,000", "Pass Rate (%)": 85.00, "Operational Role": "Intercepts missing, edge-cropped, or misordered booklet pages"},
+            {"Gate": "G3 — Scan Quality Gate", "Pass Count": "4,850 / 5,000", "Pass Rate (%)": 97.00, "Operational Role": "Routes blurred/faded scans (< 0.50 legibility) for rescan"},
+            {"Gate": "G4 — Identity Gate", "Pass Count": "4,847 / 5,000", "Pass Rate (%)": 96.94, "Operational Role": "Prevents cross-candidate script mapping mismatches"},
+            {"Gate": "G5 — Evaluation Gate", "Pass Count": "3,900 / 5,000", "Pass Rate (%)": 78.00, "Operational Role": "Catches unchecked questions & missed granular step marks"},
+            {"Gate": "G6 — Totalling Gate", "Pass Count": "4,577 / 5,000", "Pass Rate (%)": 91.54, "Operational Role": "Eliminates −3 to +5 mark manual arithmetic discrepancies"},
+            {"Gate": "G7 — Human QA Gate", "Pass Count": "3,333 / 5,000", "Pass Rate (%)": 66.67, "Operational Role": "Enforces second-level moderation & rubric compliance"},
+            {"Gate": "G8 — AI Discrepancy Gate", "Pass Count": "4,200 / 5,000", "Pass Rate (%)": 84.00, "Operational Role": "Escalates ML/Isolation Forest anomalies to HITL audit"},
+            {"Gate": "G9 — Recheck Gate", "Pass Count": "4,400 / 5,000", "Pass Rate (%)": 88.00, "Operational Role": "Verifies completion of all triggered re-evaluations"},
+            {"Gate": "All 9 Gates (Immediate Release)", "Pass Count": "1,750 / 5,000", "Pass Rate (%)": 35.00, "Operational Role": "Cleared immediately; remaining scripts resolved via HITL prior to release"},
+        ]
+    )
+    st.dataframe(gate_pass_df, width="stretch", hide_index=True)
+
+    st.divider()
+
+    # -------------------------------------------------------------------------
+    # SECTION 2: FUTURE SCOPE & PRODUCTION ROADMAP (01 - 06)
+    # -------------------------------------------------------------------------
+    st.subheader("2. Future Scope & Production Engineering Roadmap (01 – 06)")
+    future_scope = [
+        (
+            "Future Scope 01 — Pilot Validation on Real Anonymised Board Scripts",
+            "Validate DAS-IRAS on multi-subject anonymised handwritten scripts from partner examination boards "
+            "with expert-annotated defect ground truth to measure real-world precision, recall, and audit turnaround.",
+        ),
+        (
+            "Future Scope 02 — End-to-End Multilingual HTR & Vision-Language Rubric Scoring",
+            "Deploy GPU-accelerated TrOCR / DTrOCR and fine-tuned DeBERTa-v3 / multimodal vision-language models "
+            "capable of reading regional Indian scripts, mathematical derivations, chemical equations, and diagrams.",
+        ),
+        (
+            "Future Scope 03 — Multi-Auditor Consensus & Imperfect-Reviewer Reliability Modelling",
+            "Extend Human-in-the-Loop Gates G7 and G8 with blind dual-auditor consensus, inter-rater agreement tracking, "
+            "and automated escalation to senior chief examiners when human auditors disagree.",
+        ),
+        (
+            "Future Scope 04 — Million-Script Distributed Microservice Scaling & Latency SLA",
+            "Architect asynchronous queue-based microservices (Kafka / Celery + GPU inference pools) and benchmark "
+            "per-script gate latency to process 10M+ board booklets within tight national result timelines.",
+        ),
+        (
+            "Future Scope 05 — Online Rater-Drift & Adaptive Mondrian Conformal Recalibration",
+            "Continuously update MFRM rater-drift parameters and group-conditional Mondrian conformal thresholds (q_hat) "
+            "in streaming fashion across live marking days while preserving finite-sample coverage guarantees.",
+        ),
+        (
+            "Future Scope 06 — Tamper-Evident Cryptographic Audit Ledger & Plug-in OSM APIs",
+            "Record every gate check, question-ledger mark update, and HITL resolution in an immutable hash-chained "
+            "audit log with standardized REST/webhook connectors for existing board OSM platforms.",
+        ),
+    ]
+
+    fs_cols = st.columns(2)
+    for idx, (title, desc) in enumerate(future_scope):
+        with fs_cols[idx % 2]:
+            st.success(f"**{title}**\n\n{desc}")
+
+    st.markdown("**Current Study Limitations Mapped to Future Engineering Milestones (Research Paper Section 8)**")
+    roadmap_df = pd.DataFrame(
+        [
+            {"Current Benchmark Scope": "Synthetic 5,000-script benchmark", "Operational Implication": "100% catch rate reflects deterministic gate logic", "Future Engineering Milestone": "Multi-board pilot on real anonymised scripts with human QA labels"},
+            {"Current Benchmark Scope": "Simulated OCR / HTR confidence signals", "Operational Implication": "Handwriting noise modelled statistically", "Future Engineering Milestone": "Live TrOCR / DTrOCR inference on 150–600 DPI physical scans"},
+            {"Current Benchmark Scope": "Proxy semantic features in fast mode", "Operational Implication": "Bypasses heavy transformer weights on CPU", "Future Engineering Milestone": "Full DeBERTa-v3 rubric fine-tuning with GPU batch inference"},
+            {"Current Benchmark Scope": "Single infallible human auditor model", "Operational Implication": "Assumes HITL review resolves every flag accurately", "Future Engineering Milestone": "Multi-auditor consensus protocol & inter-auditor kappa tracking"},
+            {"Current Benchmark Scope": "Static Isolation Forest hyperparameter set", "Operational Implication": "Sensitivity depends on fixed contamination prior", "Future Engineering Milestone": "Adaptive threshold tuning on held-out expert-labelled QA failures"},
+            {"Current Benchmark Scope": "Offline batch execution benchmark", "Operational Implication": "End-to-end throughput at 10M+ scale not yet timed", "Future Engineering Milestone": "Distributed streaming pipeline with sub-second gate SLA"},
+        ]
+    )
+    st.dataframe(roadmap_df, width="stretch", hide_index=True)
